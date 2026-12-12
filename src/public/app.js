@@ -2,6 +2,7 @@
 (()=>{
 const root=document.getElementById('pilgrim'), shell=root.firstElementChild;
 const paths={
+ snow:'M12 1v22M2.47 6.5l19.06 11M2.47 17.5l19.06-11M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4M18 19l-1-4 4-1M6 19l1-4-4-1M21 10l-4-1 1-4',
  quill:'M3 21 17 7M5 19Q3 6 21 3L19 10 15 12 18 12Q15 18 5 19Z',
  trail:'M5 19c0-4 14-3 14-7S5 12 5 8c0-2 3-3 5-3 M12 5l2-3 2 3-2 3Z M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
  medals:'M8 14 6 22l6-3 6 3-2-8M5 9a7 7 0 1 0 14 0A7 7 0 1 0 5 9M9 9l2 2 4-4',
@@ -342,7 +343,8 @@ function render(){
  const bonus=s.page===1&&s.solved.length===3?'<div class="nudge">✦ Scroll Keeper · All three Isaiah fragments restored</div>':'';
  const body=[map,atlasAlbum,quest,leader,leader,leader,scrollGame,profile,scribe][s.page]();
  shell.innerHTML=`<div class="row top"><div class="pair">${logo}</div><div class="heading-title">The Pilgrim’s Path<small>${lead?'Leader workspace':identity}</small></div>
- <div class="pair tools">${button('theme',icon('moon',19)+icon('sun',19),'ico theme','aria-label="Dark mode" title="Dark mode" '+pressed(pathwayTheme.dark))}
+ <div class="pair tools"><button class="ico" type="button" data-snow aria-label="Snowfall">${icon('snow',20)}</button>
+ ${button('theme',icon('moon',19)+icon('sun',19),'ico theme','aria-label="Dark mode" title="Dark mode" '+pressed(pathwayTheme.dark))}
  ${button('audio',icon(s.sound?'sound':'muted',18),'ico','aria-label="Badge sound" '+pressed(s.sound))}
  ${me?button('page-7',safe(me.first)+' ▾','account','aria-label="View my profile"'):button('login','Sign in','account')}</div></div>
  <nav class="tabs" aria-label="Pathway">${tabs.map(i=>button('page-'+i,icon(['trail','medals','group','inbox','heart','calendar','flag',null,'quill'][i])+labels[i],'tab',pressed(s.page===i))).join('')}
@@ -352,6 +354,7 @@ function render(){
  <label class="appearance">Theme<select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
  ${button('login',me?'Switch profile':'Practice sign-in','text-link')}</div>`;
  shell.querySelector('#theme-choice').value=pathwayTheme.preference;
+ snowfall.sync(shell.querySelector('[data-snow]'));
 }
 async function changePage(i){
  if(!me && i!==0){openLogin(i);return}

@@ -412,3 +412,11 @@ html[data-theme=dark]{
  #pilgrim .foot .trail-legend{flex-basis:100%;text-align:center}
  #pilgrim .appearance select{font-size:16px;min-height:42px}
 }
+
+#pilgrim .top [data-snow][aria-pressed=true]{background:#225a76;color:white;box-shadow:inset 0 0 0 2px #90c9ee}
+@container(max-width:420px){
+ #pilgrim .top .tools{gap:0}
+ #pilgrim .top .ico{min-width:36px}
+ #pilgrim .top .account{max-width:23cqw;padding-inline:8px}
+ #pilgrim .top .insignia{width:min(29cqw,110px)}
+}

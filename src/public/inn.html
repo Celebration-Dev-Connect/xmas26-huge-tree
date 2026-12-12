@@ -6,10 +6,15 @@
   <title>404 · No room at the inn · The Pilgrim’s Path</title>
   <link rel="icon" href="/art/church.svg">
   <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/snow.css">
+  <script defer src="/snow.js"></script>
   <style>
     *{box-sizing:border-box}
     body{margin:0;min-height:100svh;display:grid;place-items:center;background:#091424;color:#ffedc7;font:16px/1.5 system-ui;text-align:center;padding:16px}
     main{width:min(100%,630px);padding:30px 16px 38px;border:1px solid #a98a55;border-radius:20px;background:radial-gradient(ellipse at top,#172d47ed,#0d1b30e6),url(/art/holy-land.jpg) center/cover;box-shadow:0 20px 60px #0006}
+    main{position:relative}
+    button[data-snow]{position:absolute;right:6px;top:6px;aspect-ratio:1;width:38px;font-size:23px;background:transparent;color:inherit;box-shadow:none;border:0;border-radius:50%}
+    button[data-snow][aria-pressed=true]{background:#225a76;color:#fff}
     small{font-weight:700;letter-spacing:.18em;color:#ffce76}
     .star{font:80px/1 Georgia;color:#ffdc8a;text-shadow:0 0 24px #ffbe49;display:block;margin:12px auto}
     h1{font:normal clamp(32px,7vw,54px)/1.1 Georgia;margin:12px 0}
@@ -30,6 +35,7 @@
 </head>
 <body>
  <main>
+  <button type="button" data-snow aria-label="Snowfall">❄</button>
   <small>THE PILGRIM’S PATH · 404</small>
   <span class="star" aria-hidden="true">✦</span>
   <h1>No room at the inn</h1>

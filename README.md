@@ -22,6 +22,8 @@ Choose **The Scribe**, sign in with a fictional adult profile and try “I’m n
 
 ## How the demo works
 
+- Click the snowflake beside the theme control to turn snowfall on or off. It starts off and remembers the setting in this browser. Reduced motion keeps the flakes still.
+
 - Open a missing path such as `/bethlehem` to play No Room at the Inn. Try the three doors to find the lost sheep, then follow the link back to the map.
 - Choose **Invite a friend to Alpha** at Caesarea Philippi or in Group quest. Review the text, open an unaddressed draft in your email app or copy it. The app never sends email, saves contacts or awards a lantern for opening a draft.
 

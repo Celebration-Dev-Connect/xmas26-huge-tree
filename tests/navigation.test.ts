@@ -18,7 +18,7 @@ beforeEach(() => {
 afterEach(() => dom.window.close());
 
 function boot(){
-  dom.window.eval(['theme.js','scribe.js','app.js'].map(asset).join('\n'));
+  dom.window.eval(['theme.js','snow.js','scribe.js','app.js'].map(asset).join('\n'));
 }
 
 describe('Journey navigation', () => {
@@ -115,4 +115,20 @@ it('starts in system mode, respects an override, then follows the device again',
   expect(doc.documentElement.dataset.theme).toBe('light');
   media.matches=true;onChange();
   expect(button('theme').getAttribute('aria-pressed')).toBe('true');
+});
+
+it('toggles just one decorative snow layer and keeps it through navigation',()=>{
+  boot();
+  const toggle=()=>doc.querySelector<HTMLButtonElement>('[data-snow]')!;
+  expect(toggle().getAttribute('aria-pressed')).toBe('false');
+  toggle().click();
+  const layer=doc.querySelector('.snowfall')!;
+  expect(layer.getAttribute('aria-hidden')).toBe('true');
+  expect(layer.childElementCount).toBeGreaterThan(0);
+  button('route-next').click();
+  expect(doc.querySelector('.snowfall')).toBe(layer);
+  expect(toggle().getAttribute('aria-pressed')).toBe('true');
+  toggle().click();
+  expect(doc.querySelector('.snowfall')).toBeNull();
+  expect(dom.window.localStorage.getItem('pilgrim-snow')).toBe('off');
 });
