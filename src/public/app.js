@@ -2,6 +2,7 @@
 (()=>{
 const root=document.getElementById('pilgrim'), shell=root.firstElementChild;
 const paths={
+ quill:'M3 21 17 7M5 19Q3 6 21 3L19 10 15 12 18 12Q15 18 5 19Z',
  trail:'M5 19c0-4 14-3 14-7S5 12 5 8c0-2 3-3 5-3 M12 5l2-3 2 3-2 3Z M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
  medals:'M8 14 6 22l6-3 6 3-2-8M5 9a7 7 0 1 0 14 0A7 7 0 1 0 5 9M9 9l2 2 4-4',
  group:'M2 20v-2c0-3 2-5 6-5s6 2 6 5v2 M5 7a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M16 4c4 0 4 6 0 6 M17 13q5 1 5 6',
@@ -153,13 +154,14 @@ function chime(){
 }
 
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const labels=['My map','Badges','Group quest','Requests','4-week review','RIZN','Scroll','Profile'];
+const labels=['My map','Badges','Group quest','Requests','4-week review','RIZN','Scroll','Profile','The Scribe'];
 const verses=[
  ['Is it not to deal thy ',' to the hungry…',['water','bread','oil'],1,'Think of what you might break and share at a meal.','Could you share a meal with a neighbour this week?'],
  ['Then shall thy light break forth as the ','…',['morning','river','fire'],0,'When does the first light arrive?','Offer to welcome someone new on Sunday.'],
  ['Then shalt thou call, and the Lord shall ','…',['rest','walk','answer'],2,'What do you hope to hear when you call out?','Ask a friend how you can pray for them, then give them time to speak.']
 ];
 const dialog=document.getElementById('login'),search=document.getElementById('search'),results=document.getElementById('results');
+let letter=null, selectedTheme=-1;
 let me=null,questData=null,careData=null,ctx,award=-1,searchTimer,notifyTimer,busy=false,openingStop=null;
 let filter='',status='All',selected='',verseIndex=0,hint='',pendingPage=null;
 const blank=()=>({page:0,focus:0,album:0,quest:-1,sound:false,team:'Hospitality',earned:[],requests:[],responses:{},solved:[],joined:false});
@@ -178,6 +180,7 @@ async function api(path,body){
  return json;
 }
 function reset(){
+ letter=null;selectedTheme=-1;
  me=questData=careData=null;s=blank();award=-1;verseIndex=0;hint='';filter=selected='';status='All';pendingPage=null;
 }
 function sync(data,enter=false){
@@ -208,6 +211,74 @@ function profile(){
  <div class="profile-list"><b>My requests</b>${s.requests.map(i=>'<div>'+button('pick-'+i,nameOf(i),'text-link')+' · '+safe(s.responses[i])+'</div>').join('')||'<div class="desc">No open requests</div>'}</div>
  <div class="actions">${button('login','Switch profile','action')}${button('logout','Sign out')}</div>
  <div class="note">Practice sign-in only. Saved progress belongs to this fictional profile and is visible to other people who choose it.</div></div>`
+}
+const quill = `<svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+ <path d="M11 36C6 15 27 3 43 4L40 13 32 18 38 17Q34 26 25 29L19 28 22 32Z" fill="#ffda8b"/>
+ <path d="M6 42 35 11M13 34l2-13M20 27l10-3" fill="none" stroke="#7a311c" stroke-width="2" stroke-linecap="round"/>
+ <path d="M6 42h29" stroke="#ffda8b" stroke-width="1.5"/>
+</svg>`;
+function scribe(){
+ const n=next();
+ const header=`<div class="scribe-seal">${quill}</div><div class="tiny warm">A journey through Scripture</div>
+  <h1>The Scribe</h1>`;
+ if(!letter)return `<section class="scribe">${header}
+  <p class="scribe-lede">Welcome, ${safe(me.first)}. ${n<0?'You’ve collected all six seals. Take a moment to reflect on the road ahead.':'You’re exploring <b>'+nameOf(n)+'</b>. What would you like to reflect on along the way?'}</p>
+  <div class="scribe-form">
+   <label for="scribe-thought">Describe your week <span class="small">(optional)</span></label>
+   <textarea id="scribe-thought" maxlength="240" autocomplete="off" spellcheck="false" placeholder="I’m new here and I’d like to make friends."></textarea>
+   <p class="note">Your words stay on this device. A small local model suggests a theme as you type.</p>
+   <fieldset><legend>Choose a theme</legend>
+    <div class="themes">${scribeTopics.names.map((name,i)=>button('themechoice-'+i,name,'alt',pressed(false))).join('')}</div>
+   </fieldset>
+   <div id="suggestion" class="note" role="status">Choose any theme to begin.</div>
+   ${button('unseal','Open my scroll '+icon('arrow'),'action','disabled')}
+   <p class="note disclosure">Only your theme, reading and suggested course go to OpenRouter for Nemotron to write your letter. If AI is unavailable, you’ll get a prepared reflection.</p>
+  </div></section>`;
+ const l=letter;
+ const passage='https://www.biblegateway.com/passage/?search='+encodeURIComponent(l.scripture.replace('–','-'))+'&version=KJV';
+ return `<section class="scribe opened">${header}
+  <article class="letter" tabindex="-1" aria-label="Your reflection">
+   <div class="tiny warm">A letter for ${safe(me.first)} · ${safe(l.title)}</div>
+   <h2><a href="${passage}" target="_blank" rel="noopener noreferrer">Read ${safe(l.scripture)} ↗</a></h2>
+   <p>${safe(l.reflection)}</p>
+   <h3>For reflection</h3><p>${safe(l.question)}</p>
+   <h3>A prayer</h3><p class="prayer">${safe(l.prayer)}</p>
+   <h3>This week’s quest</h3><p>${safe(l.quest)}</p>
+   <div class="scribe-next"><span class="tiny warm">${l.next<0?'Six seals collected':'Your next step'}</span>
+    <h2>${safe(l.course)}</h2><p>${safe(l.action)}</p>
+    <div class="actions">${l.next<0?button('page-1','See my badges','action'):button('pick-'+l.next,'View on map '+icon('arrow'),'action')}
+    ${button('rewrite','Choose another theme')}</div>
+   </div>
+   <div class="note">${l.source==='openrouter'?'Written with Nemotron 3.5 Super VL via OpenRouter · Check the passage and discuss it with a trusted leader.':'Prepared reflection · Live AI writing is unavailable.'}</div>
+  </article></section>`;
+}
+function chooseTheme(i,suggested){
+ selectedTheme=i;
+ shell.querySelectorAll('.themes button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ shell.querySelector('[data-act="unseal"]').disabled=i<0;
+ shell.querySelector('#suggestion').textContent=i<0?'Choose any theme to begin.':
+   (suggested?'Suggested theme · ':'Your theme · ')+scribeTopics.names[i];
+}
+async function openScroll(trigger){
+ const form=trigger.closest('.scribe-form');
+ const field=form.querySelector('textarea'), topics=form.querySelector('fieldset');
+ trigger.disabled=field.disabled=topics.disabled=true;
+ trigger.textContent='Writing your scroll…';
+ form.querySelector('#suggestion').textContent='Preparing a reflection for your journey…';
+ try{
+   const result=await api('scribe',{topic:selectedTheme});
+   // Navigation remains available during generation. Never reopen a departed screen.
+   if(!trigger.isConnected)return;
+   letter=result;
+   render();
+   shell.querySelector('.letter').focus({preventScroll:true});
+   window.scrollTo(0,0);
+ }catch{
+   if(!trigger.isConnected)return;
+   trigger.disabled=field.disabled=topics.disabled=false;
+   trigger.textContent='Try again';
+   form.querySelector('#suggestion').textContent='Could not open the scroll. Please try again.';
+ }
 }
 function scrollGame(){
  const [before,after,words,correct,clue,challenge]=verses[verseIndex];
@@ -265,16 +336,16 @@ function leader(){
 }
 function render(){
  const lead=s.page>=3&&s.page<=5;
- const tabs=lead?(me.pastor?[3,4,5]:[3,4]):[0,1,2,6];
+ const tabs=lead?(me.pastor?[3,4,5]:[3,4]):[0,8,1,2,6];
  const count=wide.filter((_,i)=>earned(i)).length;
  const identity=me?safe(me.first)+' · '+count+' of 6 seals':'A journey through Scripture';
  const bonus=s.page===1&&s.solved.length===3?'<div class="nudge">✦ Scroll Keeper · All three Isaiah fragments restored</div>':'';
- const body=[map,atlasAlbum,quest,leader,leader,leader,scrollGame,profile][s.page]();
+ const body=[map,atlasAlbum,quest,leader,leader,leader,scrollGame,profile,scribe][s.page]();
  shell.innerHTML=`<div class="row top"><div class="pair">${logo}</div><div class="heading-title">The Pilgrim’s Path<small>${lead?'Leader workspace':identity}</small></div>
  <div class="pair tools">${button('theme',icon('moon',19)+icon('sun',19),'ico theme','aria-label="Dark mode" title="Dark mode" '+pressed(pathwayTheme.dark))}
  ${button('audio',icon(s.sound?'sound':'muted',18),'ico','aria-label="Badge sound" '+pressed(s.sound))}
  ${me?button('page-7',safe(me.first)+' ▾','account','aria-label="View my profile"'):button('login','Sign in','account')}</div></div>
- <nav class="tabs" aria-label="Pathway">${tabs.map(i=>button('page-'+i,icon(['trail','medals','group','inbox','heart','calendar','flag'][i])+labels[i],'tab',pressed(s.page===i))).join('')}
+ <nav class="tabs" aria-label="Pathway">${tabs.map(i=>button('page-'+i,icon(['trail','medals','group','inbox','heart','calendar','flag',null,'quill'][i])+labels[i],'tab',pressed(s.page===i))).join('')}
  ${me?.leader?button(lead?'page-0':'page-3',lead?'Member':'Leader','tab role-tab'):''}</nav>
  ${bonus}${body}
  <div class="row foot"><span class="trail-legend">Practice data · ${lead?'Edmonton':'Symbolic route'}</span>
@@ -286,6 +357,7 @@ async function changePage(i){
    if(!me.leader||(i===5&&!me.pastor))return;
    careData=await api('care');selected=filter='';status='All';
  }else if(me)sync(await api('me').then(data=>{if(!data){reset();render();throw Error('Session expired. Choose a profile again.')}return data}));
+ letter=null;selectedTheme=-1;
  s.page=i;hint='';
 }
 const statuses={claim:'Assigned',resolve:'Resolved',later:'Follow up',release:'Open'};
@@ -299,10 +371,16 @@ async function act(key,i){
    reset();sync(data,true);if(openingStop!==null)s.focus=s.album=openingStop;dialog.close();if(page!==null)await changePage(page);
    notify('Welcome, '+me.first+'. Your practice journey is ready.');
  }else if(key==='logout'){await api('logout',{});reset()}
- else if(key==='audio'){s.sound=!s.sound;if(s.sound)chime()}
+ else if(key==='audio'){
+   s.sound=!s.sound;if(s.sound)chime();
+   const toggle=shell.querySelector('[data-act="audio"]');
+   toggle.innerHTML=icon(s.sound?'sound':'muted',18);
+   toggle.setAttribute('aria-pressed',String(s.sound));return;
+ }
  else if(key==='page'){await changePage(i)}
  else if(key==='pick'){s.focus=s.album=i;s.page=0}
  else if(!me && key!=='invitecopy'){openLogin();return}
+ else if(key==='rewrite'){letter=null;selectedTheme=-1}
  else if(key==='badge')s.album=i;
  else if(key==='verse'){verseIndex=i;hint=''}
  else if(key==='person'){selected=entries()[i].ref}
@@ -331,6 +409,7 @@ async function act(key,i){
    if(on&&s.sound&&key!=='ask')chime();
  }
  render();
+ if(key==='rewrite'){shell.querySelector('#scribe-thought').focus({preventScroll:true});window.scrollTo(0,0)}
  if(award!==-1 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
    const anchor=shell.querySelector('.imprint .seal,.award,.award-copy,.quest');
    if(anchor){
@@ -380,7 +459,10 @@ root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled||busy)return;document.getElementById('notice').hidden=true;
  if(b.classList.contains('route-step')){browse(s.focus+(b.dataset.act==='route-next'?1:-1),b);return}
  if(b.dataset.act==='theme'){pathwayTheme.toggle();return}
- const [key,v]=b.dataset.act.split('-');busy=true;
+ const [key,v]=b.dataset.act.split('-');
+ if(key==='themechoice'){chooseTheme(Number(v),false);return}
+ if(key==='unseal'){await openScroll(b);return}
+ busy=true;
  try{
    await act(key,Number(v));
    if(!dialog.open&&e.detail===0)[...shell.querySelectorAll('[data-act]')].find(t=>t.dataset.act===b.dataset.act&&t.offsetWidth)?.focus({preventScroll:true});
@@ -390,6 +472,7 @@ root.addEventListener('click',async e=>{
 });
 search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(lookup,180)});
 shell.addEventListener('input',e=>{
+ if(e.target.id==='scribe-thought'&&!busy)chooseTheme(scribeTopics.suggest(e.target.value),true);
  if(e.target.id==='care-search'){filter=e.target.value;selected='';shell.querySelector('.care-grid').innerHTML=careRows()}
 });
 shell.addEventListener('change',e=>{

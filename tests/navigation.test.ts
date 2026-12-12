@@ -14,12 +14,15 @@ beforeEach(() => {
   dom.window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener() {} });
   dom.window.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => null });
   dom.window.HTMLElement.prototype.scrollIntoView = vi.fn();
-  // Run the same scripts as the page, without network access or a signed-in profile.
-  dom.window.eval(asset('theme.js') + '\n' + asset('app.js'));
 });
 afterEach(() => dom.window.close());
 
+function boot(){
+  dom.window.eval(['theme.js','scribe.js','app.js'].map(asset).join('\n'));
+}
+
 describe('Journey navigation', () => {
+  beforeEach(boot);
   it('moves between landmarks without marking a course complete', async () => {
     expect(active()).toBe('pick-0');
     for (const map of ['wide','short']) {
@@ -61,4 +64,32 @@ describe('Journey navigation', () => {
       expect(button('route-next').disabled).toBe(index === 5);
     }
   });
+});
+
+it('keeps a typed Scribe note on device, lets the member override the suggestion and escapes model text', async()=>{
+  const user={me:{first:'Mary'},earned:[],requests:[],responses:{},solved:[],quest:{joined:false}};
+  const api=vi.fn(async (path:string,_init?:RequestInit)=>({
+    ok:true,json:async()=>path==='/api/me'?user:{
+      title:'Belonging',next:0,scripture:'Romans 12:9–13',source:'openrouter',
+      reflection:'<b>plain text</b>',question:'Who?',prayer:'Amen.',quest:'Listen.'
+    }
+  }));
+  dom.window.fetch=api as unknown as typeof fetch;
+  dom.window.scrollTo=vi.fn();
+  boot();
+  await vi.waitFor(()=>expect(button('page-7')).toBeTruthy());
+  button('page-8').click();
+  await vi.waitFor(()=>expect(doc.querySelector('#scribe-thought')).toBeTruthy());
+  const field=doc.querySelector<HTMLTextAreaElement>('#scribe-thought')!;
+  field.value='I am so tired and overwhelmed';
+  field.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+  expect(button('themechoice-2').getAttribute('aria-pressed')).toBe('true');
+  button('themechoice-1').click();
+  button('unseal').click();
+  await vi.waitFor(()=>expect(doc.querySelector('.letter')).toBeTruthy());
+  expect(doc.querySelector('.letter b')).toBeNull();
+  expect(doc.querySelector('.letter')?.textContent).toContain('<b>plain text</b>');
+  const calls=api.mock.calls.filter(([url])=>url==='/api/scribe');
+  expect(calls).toHaveLength(1);
+  expect(JSON.parse(String(calls[0][1]?.body))).toEqual({topic:1});
 });

@@ -1,4 +1,5 @@
 import express from 'express';
+import { createScribe } from './scribe.ts';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { and, eq, isNull, or } from 'drizzle-orm';
@@ -59,7 +60,7 @@ async function dashboard(db:Db,d:Directory,leader:Person){
   return {requests,review,youth,period};
 }
 
-export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory) {
+export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory, scribe=createScribe()) {
   const app=express();
   app.disable('x-powered-by');
   const sessions=new Map<string,{id:string;expires:number}>();
@@ -105,6 +106,14 @@ export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory) {
       err(401,'Choose a practice profile to continue.');return;
     }
     if(get && req.path==='/me'){res.json(await state(db,p));return}
+    if(!get && req.path==='/scribe'){
+      if(!Number.isInteger(body.topic)||Object.keys(body).length!==1){invalid();return}
+      const rows=await db.select({item:journal.item}).from(journal).where(eq(journal.person,p.id));
+      const earned=rows.filter(r=>r.item.startsWith('badge:')).map(r=>Number(r.item.slice(6)));
+      const result=await scribe(body.topic,earned);
+      if(!result){invalid();return}
+      res.json(result);return;
+    }
     if(req.path==='/care'){
       if(!canLead(p)){err(403,'Choose a practice leader profile.');return}
       const panel=await dashboard(db,directory,p);

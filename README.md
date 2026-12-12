@@ -12,6 +12,14 @@ Someone curious about Alpha may want a person to meet them after church. Someone
 4. Try the **Scroll** word challenge to unlock Scroll Keeper, or light a lantern for your group's weekly welcome challenge.
 5. Explore **4-week review** and **RIZN**. Check the record before reaching out. A draft can be copied but no SMS is sent.
 
+## The Scribe
+
+Choose **The Scribe**, sign in with a fictional adult profile and try “I’m new here and would like to make friends.” A small Naive Bayes classifier in the browser suggests **Belonging**. You can skip typing or change the suggestion. Choose **Open my scroll** for a reading, reflection, question, prayer, weekly quest and a link to the first unsealed course. When all six places are sealed the letter points to the collection instead.
+
+- The note stays in the browser. Only a theme number goes to the app. The server looks up the next step and sends the theme name, Scripture reference and suggested course to OpenRouter. No names, member IDs, contact information, free text, attendance or leader records go to the model.
+- The server uses `nvidia/nemotron-3.5-super-vl:free` with a zero price ceiling. It shares generated text for each theme and stage in memory. A restart clears this cache. Invalid responses, a timeout, a missing key or service limits produce a clearly labelled prepared reflection. Generated reflections are prompts for conversation. Check the linked passage with a trusted leader.
+- For live generation, configure the GitHub Actions secret `APP_OPENROUTER_API_KEY` and run the manual deployment. Launchpad passes it to the server as a container environment variable. Use a dedicated limited key and revoke it after the event. For local testing supply the same variable via the process environment or leave it unset to test the prepared version. Tests never require a key.
+
 ## How the demo works
 
 - Open a missing path such as `/bethlehem` to play No Room at the Inn. Try the three doors to find the lost sheep, then follow the link back to the map.

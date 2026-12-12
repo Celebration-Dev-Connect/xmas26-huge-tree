@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createScribe } from '../src/scribe.ts';
 import { createApp } from '../src/app.ts';
 import { openDb } from '../src/db.ts';
 import type { Directory } from '../src/pco.ts';
@@ -13,7 +14,7 @@ const directory:Directory={list,byId:new Map(list.map(p=>[p.id,p])),addresses:ne
 let opened: Awaited<ReturnType<typeof openDb>>, app:ReturnType<typeof createApp>;
 beforeAll(async()=>{
   opened=await openDb('', 'memory://');
-  app=createApp(opened.db,async()=>directory);
+  app=createApp(opened.db,async()=>directory,createScribe(''));
 },30000);
 afterAll(async()=>opened.close());
 async function signIn(id:string){
@@ -32,6 +33,20 @@ describe('The Pilgrim’s Path',()=>{
    await request(app).get('/inn.js').expect(200);
    const member=await signIn('1002');
    await member.get('/api/missing').expect('Content-Type',/json/).expect(404);
+ });
+ it('keeps Scribe input minimal and derives progress from the signed-in profile',async()=>{
+   await request(app).post('/api/scribe').set('X-Pathway','practice').send({topic:1}).expect(401);
+   const member=await signIn('1005');
+   const post=(body:object)=>member.post('/api/scribe').set('X-Pathway','practice').send(body);
+   await post({topic:1,note:'private'}).expect(400);
+   await post({topic:1,earned:[0]}).expect(400);
+   await post({topic:-1}).expect(400);
+   await post({topic:'2'}).expect(400);
+   await member.post('/api/action').set('X-Pathway','practice').send({kind:'badge',index:0,on:true}).expect(200);
+   const {body}=await post({topic:2}).expect(200);
+   expect(body).toMatchObject({source:'guide',title:'Rest',next:1,course:'Alpha'});
+   expect((await member.get('/api/me')).body.earned).toEqual([0]);
+   await member.post('/api/action').set('X-Pathway','practice').send({kind:'badge',index:0,on:false}).expect(200);
  });
  it('supports a practice email or name and excludes students from sign-in',async()=>{
    for(const q of ['mary.example@example.com','Mary','1001']){

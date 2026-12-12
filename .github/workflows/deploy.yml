@@ -236,6 +236,7 @@ jobs:
           SERVICE: ${{ steps.team.outputs.service }}
           IMAGE: ${{ steps.image.outputs.image }}
           DB_SECRET: ${{ steps.database.outputs.secret_arn }}
+          APP_OPENROUTER_API_KEY: ${{ secrets.APP_OPENROUTER_API_KEY }}
           EVENT_TAG: ${{ vars.LAUNCHPAD_EVENT_TAG }}
           EXECUTION_ROLE: ${{ vars.LAUNCHPAD_EXECUTION_ROLE_ARN }}
           INFRA_ROLE: ${{ vars.LAUNCHPAD_INFRA_ROLE_ARN }}
@@ -254,12 +255,18 @@ jobs:
             aws logs put-retention-policy --log-group-name "$log_group" --retention-in-days 7
           fi
 
-          env_json=$(jq -n '[{name: "PORT", value: "8080"}]')
-          container=$(jq -n \
-            --arg image "$IMAGE" --arg lg "$log_group" --argjson env "$env_json" --arg db "$DB_SECRET" \
-            '{image: $image, containerPort: 8080, environment: $env,
+          # Keep the runtime key out of the image, command arguments and job output.
+          container_file=$(mktemp)
+          trap 'rm -f "$container_file"' EXIT
+          jq -n --arg image "$IMAGE" --arg lg "$log_group" --arg db "$DB_SECRET" \
+            '{image: $image, containerPort: 8080,
+              environment: ([{name: "PORT", value: "8080"}] +
+                (if (env.APP_OPENROUTER_API_KEY // "") != "" then
+                  [{name:"APP_OPENROUTER_API_KEY",value:env.APP_OPENROUTER_API_KEY}]
+                else [] end)),
               secrets: [{name: "DATABASE_URL", valueFrom: $db}],
-              awsLogsConfiguration: {logGroup: $lg, logStreamPrefix: "app"}}')
+              awsLogsConfiguration: {logGroup: $lg, logStreamPrefix: "app"}}' > "$container_file"
+          unset APP_OPENROUTER_API_KEY
 
           # Express defaults to a cautious canary rollout (~10 min per redeploy). Hackathon teams
           # redeploy often, so keep canary but drop the waiting periods (~4 min per redeploy).
@@ -273,7 +280,7 @@ jobs:
             echo "Updating $SERVICE"
             fast_rollout
             aws ecs update-express-gateway-service --service-arn "$service_arn" \
-              --primary-container "$container" >/dev/null
+              --primary-container "file://$container_file" >/dev/null
           else
             echo "Creating $SERVICE (first deploy takes a few extra minutes)"
             network=$(jq -n --arg sg "$APPS_SG" --arg subnets "$SUBNETS" \
@@ -281,7 +288,7 @@ jobs:
             tags=$(jq -n --arg k "${EVENT_TAG%%=*}" --arg v "${EVENT_TAG#*=}" '[{key: $k, value: $v}]')
             aws ecs create-express-gateway-service \
               --cluster "$CLUSTER" --service-name "$SERVICE" \
-              --primary-container "$container" \
+              --primary-container "file://$container_file" \
               --execution-role-arn "$EXECUTION_ROLE" --infrastructure-role-arn "$INFRA_ROLE" \
               --cpu 256 --memory 512 --health-check-path / \
               --scaling-target '{"minTaskCount": 1, "maxTaskCount": 1}' \
