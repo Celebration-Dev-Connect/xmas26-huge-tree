@@ -36,7 +36,7 @@
 #pilgrim .pin{position:absolute;top:-19px;border:7px solid transparent;border-top:10px solid #a63b17}
 #pilgrim .detail{display:flex;align-items:center;gap:19px;padding:23px 25px;position:relative}
 #pilgrim .badge{width:108px;flex-shrink:0}
-#pilgrim .badge svg,#pilgrim .art svg{width:100%;height:auto}
+#pilgrim .art>svg{width:100%;height:auto}
 #pilgrim .copy{flex:1;min-width:0}
 #pilgrim .topic{font-size:23px;font-weight:800;letter-spacing:-.045em;line-height:1.14;margin:4px 0 6px}
 #pilgrim .desc{color:var(--mut);font-size:14px;max-width:58ch;line-height:1.45}
@@ -56,7 +56,13 @@
 #pilgrim .empty svg{filter:grayscale(.85);opacity:.5}
 #pilgrim .panel{border-top:1px solid var(--rule);padding:20px 23px}
 #pilgrim .split{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px}
-#pilgrim .quest{border-radius:17px;background:#ffd997;padding:15px;overflow:hidden}
+#pilgrim .quest{position:relative;isolation:isolate;border-radius:6px;overflow:hidden;box-shadow:0 2px 5px #41220f66}
+#pilgrim .quest::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/art/bethlehem.webp) center/cover}
+#pilgrim .quest>svg{display:block}
+#pilgrim .quest>span{position:absolute;width:18%;aspect-ratio:1;background:url(/art/village-etchings.webp) 0 0/200% 200%}
+#pilgrim .quest .unlit{filter:grayscale(1) sepia(1) brightness(.55);opacity:.48}
+#pilgrim .quest .lit{filter:drop-shadow(0 0 12px #fff9ad)}
+#pilgrim .roundel.milestone{background-image:url(/art/milestones.webp);background-blend-mode:normal}
 #pilgrim .opt{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--rule);cursor:pointer}
 #pilgrim input{accent-color:var(--pine);width:19px;height:19px;margin:0}
 #pilgrim .avatar{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:#f7d199;display:grid;place-items:center;color:#49351b;font-size:13px;font-weight:750}
@@ -82,7 +88,7 @@
 #pilgrim .album{grid-template-columns:repeat(3,1fr);gap:5px}
 #pilgrim .stamp{font-size:11px}
 #pilgrim .split{grid-template-columns:1fr;gap:14px}
-#pilgrim .quest{padding:4px 14%}
+
 #pilgrim textarea,#pilgrim select{font-size:16px}
 }
 @container (max-width:365px){#pilgrim .tab svg{display:none}#pilgrim .top .brand .tiny{letter-spacing:.08em}#pilgrim .toggle button{padding:8px 7px;font-size:11px}#pilgrim .top .ico{min-width:26px}#pilgrim .top{gap:2px}#pilgrim .tag{padding:4px 5px}}
@@ -316,11 +322,10 @@ html[data-theme=dark]{
  box-shadow:inset 0 0 44px #080e18;
 }
 [data-theme=dark] #pilgrim .verse .alt{background:var(--tint);border-color:#987b51;box-shadow:0 2px 3px #080e18}
-[data-theme=dark] #pilgrim .quest{
- --sky:#142234;--moon:#d6e2e6;--hills:#425970;--cord:#a59477;background:var(--sky);
-}
-[data-theme=dark] #pilgrim .quest .lit{filter:drop-shadow(0 0 6px #ffb53c)}
-[data-theme=dark] #pilgrim .quest .unlit{filter:saturate(.35) brightness(.64)}
+[data-theme=dark] #pilgrim .quest{background:#14263b}
+[data-theme=dark] #pilgrim .quest::before{filter:grayscale(1) invert(1) sepia(.7);mix-blend-mode:screen;opacity:.65}
+[data-theme=dark] #pilgrim .quest .unlit{filter:grayscale(1) sepia(.6);opacity:.5}
+[data-theme=dark] #pilgrim .quest path{stroke:#c39558}
 
 /* Landmark controls stay within reach below either map orientation. */
 #pilgrim #route-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -419,4 +424,16 @@ html[data-theme=dark]{
  #pilgrim .top .ico{min-width:36px}
  #pilgrim .top .account{max-width:23cqw;padding-inline:8px}
  #pilgrim .top .insignia{width:min(29cqw,110px)}
+}
+
+#pilgrim .village-link{font-weight:650;text-decoration:none;color:var(--pine)}
+#pilgrim .village-link:hover{text-decoration:underline}
+#pilgrim .village-link:focus-visible{outline:3px solid var(--ember);outline-offset:-3px}
+@container(max-width:740px){
+ #pilgrim .tabs:has(.role-tab) svg{display:none}
+}
+@container(max-width:540px){
+ #pilgrim .tabs:has([data-act="page-8"]){display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+ #pilgrim .tabs .tab{justify-content:center}
+ #pilgrim .tabs:has([data-act="page-8"]) .role-tab{grid-column:1/-1;min-height:34px;padding:5px}
 }

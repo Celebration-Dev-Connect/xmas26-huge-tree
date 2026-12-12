@@ -1,12 +1,15 @@
 import express from 'express';
+import { village } from './village.ts';
 import { createScribe } from './scribe.ts';
 import { createHash, randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { and, eq, gt, isNull, lte, or } from 'drizzle-orm';
 import { care, journal, sessions } from './schema.ts';
 import type { Db } from './db.ts';
 import { getDirectory, canLead, canSee, careLead, fourWeeks, youthGroup, localDate, type Directory } from './pco.ts';
 
+const qrScript=createRequire(import.meta.url).resolve('qrcode-generator');
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
 const validWelcome=(choice:unknown):choice is number=>typeof choice==='number' && Number.isInteger(choice) && choice>=0 && choice<3;
 type Person = Directory['list'][number];
@@ -76,12 +79,18 @@ export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory, scrib
     next();
   });
   app.use(express.static(fileURLToPath(new URL('./public/',import.meta.url))));
+  app.get(['/village','/light'],(_req,res)=>res.sendFile(fileURLToPath(new URL('./public/village.html',import.meta.url))));
+  app.get('/qr.js',(_req,res)=>res.sendFile(qrScript));
   app.use('/api',express.json({limit:'4kb'}),async(req,res)=>{
     res.set('Cache-Control','no-store');
     const err=(code:number,error:string)=>res.status(code).json({error});
     const invalid=()=>err(400,'Choose a valid practice action.');
     const get=req.method==='GET';
     if(!get && (req.method!=='POST'||!req.is('application/json')||req.get('X-Pathway')!=='practice')){invalid();return}
+    if(req.path==='/village'){
+      await village(db,req,res,week());
+      return;
+    }
     const token=req.headers.cookie?.match(/(?:^|;\s*)pilgrim=([a-f0-9-]+)/)?.[1]??'';
     const body=req.body||{};
     if(!get && req.path==='/logout'){

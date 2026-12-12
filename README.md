@@ -12,6 +12,15 @@ Someone curious about Alpha may want a person to meet them after church. Someone
 4. Try the **Scroll** word challenge to unlock Scroll Keeper, or light a lantern for your group's weekly welcome challenge.
 5. Explore **4-week review** and **RIZN**. Check the record before reaching out. A draft can be copied but no SMS is sent.
 
+## Live demo of the Living Village and Carry the Light
+
+1. Open **Village** from the map on the projector. Use the public Launchpad URL so phones can reach it. The weekly village at `/village` combines guest lights with group quest lanterns across practice groups. Its goal is eight lights and its week starts on Monday in Edmonton.
+2. Choose **New gathering**, set a goal from 1 to 99 (try three) and click **Start gathering**. Choose **Full screen** if supported. A new gathering has its own QR code and starts at zero. Bookmark the projector URL to return to the same gathering after a refresh or deploy.
+3. Ask people to scan the code or use **Copy join link**. Each person picks one kind action and taps **Light my lantern**. A new light rises within a few seconds. At the goal, the Star of Bethlehem shines. Guests can undo their own light. The tally keeps counting beyond the 99 lanterns that fit in the sky.
+4. In a second browser, sign into a fictional practice profile. Complete Alpha, add a serve team, mark baptism or record an invitation. Watch for campfires, houses, river sparkles and travellers. All gatherings share this scenery. The projector receives aggregate numbers, never names or other visitors’ choices. **Pause motion** stops animation while the tally keeps updating.
+
+The QR code is generated locally. Participation uses a separate, anonymous 30-day browser cookie. Postgres stores a per-gathering hash and one predefined choice per cookie. Anyone with the link can participate. Changing browsers or clearing cookies can create another lantern. Gathering links are for a public demo and do not authenticate participants. No Planning Center sign-in or AI call is needed to join.
+
 ## The Scribe
 
 Choose **The Scribe**, sign in with a fictional adult profile and try “I’m new here and would like to make friends.” A small Naive Bayes classifier in the browser suggests **Belonging**. You can skip typing or change the suggestion. Choose **Open my scroll** for a reading, reflection, question, prayer, weekly quest and a link to the first unsealed course. When all six places are sealed the letter points to the collection instead.

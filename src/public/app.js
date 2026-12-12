@@ -2,6 +2,7 @@
 (()=>{
 const root=document.getElementById('pilgrim'), shell=root.firstElementChild;
 const paths={
+ village:'M2 20h20M4 20V9l6-5 6 5v11M9 20v-6h3v6M16 11h4v9M1 10l9-8 9 8',
  snow:'M12 1v22M2.47 6.5l19.06 11M2.47 17.5l19.06-11M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4M18 19l-1-4 4-1M6 19l1-4-4-1M21 10l-4-1 1-4',
  quill:'M3 21 17 7M5 19Q3 6 21 3L19 10 15 12 18 12Q15 18 5 19Z',
  trail:'M5 19c0-4 14-3 14-7S5 12 5 8c0-2 3-3 5-3 M12 5l2-3 2 3-2 3Z M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -35,22 +36,8 @@ const steps=[
  ['Invite a friend','inbox','Open door','Remember a time you invited someone to church or Alpha, or shared a Christmas in Edmonton card.']
 ];
 const nameOf=i=>i===4?'Co-lead a Connect Group':i===5?'Lead a Connect Group':steps[i][0];
-const art=[
- '<path fill="#f9ac47" d="M24 75V47a26 26 0 0 1 52 0v28Z"/><path fill="#ffefa7" d="M33 76V47a17 17 0 0 1 34 0v29Z"/><path fill="#285947" d="M32 77V43l23-9v45Z"/><circle fill="#ffd06a" cx="49" cy="56" r="2"/><path fill="#fff2c9" d="m31 80 26-6h10l6 6"/>',
- '<path fill="#ffcf66" d="M49 54q0-18 14-18 17 0 17 15 0 8-6 12l2 10-12-6H49Z"/><path fill="#fff0bf" stroke="#702a23" stroke-width="3" d="M20 42a23 21 0 1 1 32 19q-5 2-12 2L25 71l3-13q-8-5-8-16Z"/><path d="M36 38c0-10 16-10 15 0 0 6-8 5-8 10" stroke="#ac3f26" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="43" cy="55" r="2.8" fill="#ac3f26"/>',
- '<circle cx="55" cy="42" r="21" fill="#ffe297"/><path d="M17 71Q42 52 83 65L70 80H30Z" fill="#20664f"/><path d="M49 67Q52 38 69 29" stroke="#203e30" stroke-width="4" fill="none"/><path fill="#98c975" stroke="#204d39" stroke-width="2" d="M50 57Q27 58 26 37 49 37 50 57M54 47Q51 26 74 24 75 46 54 47"/>',
- '<circle cx="61" cy="37" r="13" fill="#ffd474"/><path fill="#123e45" d="M14 68 42 25 58 48 65 39 84 69 55 80H34Z"/><path fill="#ffefd0" d="m26 50 16-25 15 22-13-5-5 6-3-5ZM57 50l8-11 9 14-9-6Z"/><path fill="#438677" d="m19 70 22-10 40 8-15 12H34Z"/>',
- '<path d="M18 68q-1-26 17-26t18 26M45 68q0-26 19-26t18 26" fill="#fcc36e"/><circle cx="35" cy="35" r="10" fill="#fff0c6"/><circle cx="65" cy="35" r="10" fill="#fff0c6"/><path fill="#a33727" d="M50 75 37 62c-7-11 7-16 13-8 6-8 20-3 13 8Z"/>',
- '<path d="M16 68 46 44 84 68 63 82H35Z" fill="#22494a"/><path d="m29 58 17-14 15 10-12 1-6 6-4-6" fill="#ffecb9"/><path stroke="#422729" stroke-width="4" d="M46 51V19"/><path fill="#e54829" d="M47 20 75 29 47 37Z"/>',
- '<circle cx="50" cy="48" r="26" fill="#ffd774"/><path d="M50 25v45M34 40h32" fill="none" stroke="#904635" stroke-width="8"/><path d="M16 67q14-12 33 0t35-2l-18 16H35Z" fill="#295e47"/>',
- '<path fill="#dff8f6" d="M50 18Q17 56 50 59q33-3 0-41Z"/><path d="M16 57q8-7 17 0t17 0 17 0 17 0v13L65 83H35L16 68" fill="#226693"/><path d="M20 66q8-6 16 0t16 0 16 0 12 0" stroke="#9fdbde" stroke-width="4" fill="none"/>',
- '<path d="M50 59 31 42C19 26 40 15 50 29 60 15 81 26 69 42Z" fill="#f97447" stroke="#ffeabd" stroke-width="3"/><path d="m22 53 14 6 7 9 5-2 1 13-14-7ZM78 53l-14 6-7 9-5-2-1 13 14-7Z" fill="#ffeabd"/>',
- '<path fill="#ffcb70" d="m20 42 30-21 30 21v29H20Z"/><rect fill="#fff0ce" x="29" y="31" width="42" height="35" rx="4"/><path fill="#ba492f" d="M50 55 39 45C32 36 45 32 50 40c5-8 18-4 11 5Z"/><path fill="#ee8d41" d="m20 42 30 20 30-20v27H20Z"/><path fill="#ffd67e" d="m20 69 30-15 30 15Z"/>'
-];
-const tones=[['#19483c','#80b4a1'],['#7d3023','#ee7041'],['#16483e','#67af91'],['#173b51','#70b3cd'],['#6e392f','#e48358'],['#7c371e','#ffbd60'],['#714135','#ee9462'],['#123f57','#5ba7bb'],['#21413d','#59967d'],['#673f57','#b57c97']];
 function patch(i){
- const [rim,bg]=tones[i];
- return `<svg viewBox="0 0 100 104" aria-hidden="true"><circle cx="50" cy="53" r="48" fill="${rim}"/><circle cx="50" cy="50" r="48" fill="${rim}" stroke="#f4c879" stroke-width="2"/><circle cx="50" cy="50" r="43" fill="none" stroke="#fbe1a5" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="50" cy="50" r="37" fill="${bg}" stroke="#ffde93" stroke-width="2"/>${art[i]}<path d="M25 76Q50 64 75 76L70 83Q50 96 30 83Z" fill="${rim}"/><g fill="#ffdc88"><path d="m50 71 2 5 6 .5-4.5 3.5 1.5 5-5-3-5 3 1.5-5-4.5-3.5 6-.5Z"/><circle cx="35" cy="78" r="2"/><circle cx="65" cy="78" r="2"/></g></svg>`
+ return `<span class="roundel milestone place-${i-5}" aria-hidden="true"></span>`
 }
 const landmarks=[
  ['Jordan River','Joshua 3:14–17','The priests stepped into the Jordan before the people crossed. What first step could you take at Celebration?','Visit the Next Steps room after a service and introduce yourself.'],
@@ -145,9 +132,14 @@ function invitation(){
 }
 function quest(){
  const count=questData.count;
- return `<div class="screen"><div class="split"><div><div class="tiny warm">${safe(questData.name)}</div><div class="title">Make room at the table</div><div class="desc">This week, let’s offer eight small acts of welcome together. Light one lantern per person. Only the group total is shared.</div><div class="topic">${count>=8?'Goal reached · '+count+' welcomes':count+' of 8 lanterns lit'}</div></div>
- <div class="quest art"><svg viewBox="0 0 300 205" role="img" aria-label="${count} glowing paper lanterns"><rect width="300" height="205" rx="12" fill="var(--sky,#ffd997)"/><circle cx="150" cy="131" r="67" fill="var(--moon,#ffeeb7)"/><path fill="var(--hills,#7b9e72)" d="M0 141 72 97 166 163 244 99 300 143V205H0Z"/><path fill="#195345" d="M0 142Q40 121 117 165T300 125V205H0Z"/><path fill="none" d="M-4 5Q150 99 304 5" stroke="var(--cord,#284e3f)" stroke-width="3"/>
- ${Array.from({length:8},(_,i)=>{const x=23+i*36,y=52-45*((x-150)/150)**2;return `<g class="${i<count?'lit':'unlit'}" transform="translate(${x} ${y})"><path d="M0 0v15" stroke="var(--cord,#284e3f)" stroke-width="2"/><rect x="-13" y="10" width="26" height="35" rx="12" fill="${i<count?'#ed6036':'#af9771'}"/><ellipse cy="27" rx="8" ry="16" fill="${i<count?'#ffbb50':'#c6af84'}"/><ellipse cy="27" rx="4" ry="12" fill="${i<count?'#fff9bb':'#ceb68c'}"/><path d="M-7 11H7m-14 33H7" stroke="#22463f" stroke-width="4"/></g>`}).join('')}<path d="M80 150h140l27 26H53Z" fill="#d88a4e"/><path d="M53 176h194v7H53Zm12 7h10v22H65Zm160 0h10v22h-10Z" fill="#713e2b"/>${[96,150,204].map(x=>`<ellipse cx="${x}" cy="165" rx="15" ry="6" fill="#fff6d4"/><path d="M${x-4} 142h9v13h-9Z" fill="#fff5d6"/><path d="M${x} 142q-7-4 1-12 6 9-1 12" fill="#f26b31"/>`).join('')}</svg></div></div></div>
+ return `<div class="screen"><div class="split"><div><div class="tiny warm">${safe(questData.name)}</div><div class="title">Make room at the table</div><div class="desc">This week, let’s offer eight small acts of welcome together. Light one lantern per person. Only totals are shared. <a class="text-link" href="/village">See the Living Village</a></div><div class="topic">${count>=8?'Goal reached · '+count+' welcomes':count+' of 8 lanterns lit'}</div></div>
+ <div class="quest art" role="img" aria-label="${Math.min(8,count)} of 8 lanterns glowing over Bethlehem">
+  <svg viewBox="0 0 800 450" aria-hidden="true"><path d="M0 32Q400 154 800 32" stroke="#643916" stroke-width="4" fill="none"/></svg>
+  ${Array.from({length:8},(_,i)=>{
+    const x=(73+i*93)/800,y=32+244*x*(1-x);
+    return `<span class="${i<count?'lit':'unlit'}" style="left:${x*100-9}%;top:${(y-11)/4.5}%"></span>`;
+  }).join('')}
+ </div></div></div>
  <div class="panel">${invitation()}${s.joined?`<div class="topic">${count>=8?"Every lantern is lit!":"Your lantern is glowing."}</div>${options[s.quest]?'<p>Your act of welcome · '+options[s.quest]+'</p>':''}<div class="desc">${count>=8?"Your group reached its goal.":"Your group is one step closer."} At your next gathering, share what it felt like to welcome someone.</div><div class="actions">${button('join','Undo my contribution')}</div>`:`<div class="tiny">How did you welcome someone?</div>${options.map((o,i)=>`<label class="opt"><input type="radio" name="welcome" value="${i}" ${s.quest===i?'checked':''}>${o}</label>`).join('')}<div class="actions">${button('join','Light my lantern','action',s.quest<0?'disabled style="opacity:.5"':'')}</div><div class="note">Your group sees the total only.</div>`}</div>`
 }
 function chime(){
@@ -382,6 +374,7 @@ function render(){
  ${button('audio',icon(s.sound?'sound':'muted',18),'ico','aria-label="Badge sound" '+pressed(s.sound))}
  ${me?button('page-7',safe(me.first)+' ▾','account','aria-label="View my profile"'):button('login','Sign in','account')}</div></div>
  <nav class="tabs" aria-label="Pathway">${tabs.map(i=>button('page-'+i,icon(['trail','medals','group','inbox','heart','calendar','flag',null,'quill'][i])+labels[i],'tab',pressed(s.page===i))).join('')}
+ <a class="tab village-link" href="/village">${icon('village')}Village</a>
  ${me?.leader?button(lead?'page-0':'page-3',lead?'Member':'Leader','tab role-tab'):''}</nav>
  ${bonus}${body}
  <div class="row foot"><span class="trail-legend">Practice data · ${lead?'Edmonton':'Symbolic route'}</span>

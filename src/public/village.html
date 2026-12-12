@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Living Village · The Pilgrim’s Path</title>
+  <link rel="icon" href="/art/church.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/snow.css">
+  <link rel="stylesheet" href="/village.css">
+  <script defer src="/snow.js"></script>
+  <script defer src="/qr.js"></script>
+  <script type="module" src="/village.js"></script>
+</head>
+<body>
+ <main>
+  <header>
+   <a class="home" href="/">← <img src="/art/church.svg" alt="Celebration Church"> <span>Journey map</span></a>
+   <div class="tools">
+    <button type="button" id="motion" aria-pressed="false">Pause motion</button>
+    <button type="button" class="snow" data-snow aria-label="Snowfall">❄</button>
+    <button type="button" id="full" hidden>Full screen</button>
+    <button type="button" id="start" class="primary" hidden>New gathering</button>
+   </div>
+  </header>
+  <div class="layout">
+   <section class="folio" aria-labelledby="title">
+    <div class="headline"><div><div class="eyebrow" id="edition">The Pilgrim’s Path</div>
+     <h1 id="title">The Living Village</h1></div>
+     <span id="network">Connecting</span>
+    </div>
+    <div id="scene" role="img" aria-label="An illustrated hillside village under a starry sky"></div>
+    <div class="tally">
+     <div><strong id="total">—</strong> <span id="goal">lanterns</span></div>
+     <span id="moment" role="status">Light the Star of Bethlehem together.</span>
+     <progress id="progress" value="0" max="8" aria-label="Community lantern goal"></progress>
+    </div>
+   </section>
+   <aside id="projector" hidden>
+    <div class="eyebrow">Join from your phone</div>
+    <h2>Carry the Light</h2>
+    <p>Scan the code and choose one act of kindness. Watch your lantern rise.</p>
+    <a id="qr" aria-label="Open Carry the Light on this device"></a>
+    <a id="join" class="primary">Light a lantern here</a>
+    <button id="copy" type="button">Copy join link</button>
+    <input id="link" readonly hidden aria-label="Gathering join link">
+    <small>No sign-in needed · One per browser</small>
+   </aside>
+   <aside id="phone" hidden>
+    <div class="eyebrow">Carry the Light</div>
+    <form id="pledge">
+     <fieldset disabled>
+      <legend>How will you show kindness?</legend>
+      <label><input type="radio" name="choice" value="seat" required>Save a seat for someone new</label>
+      <label><input type="radio" name="choice" value="invite">Invite a friend to Alpha</label>
+      <label><input type="radio" name="choice" value="encourage">Send a word of encouragement</label>
+      <label><input type="radio" name="choice" value="help">Help someone with a practical need</label>
+      <button type="submit" class="primary">Light my lantern</button>
+     </fieldset>
+     <small>No sign-in needed. Your choice is saved without your name. Only a lantern appears in the village.</small>
+    </form>
+    <section id="thanks" hidden>
+     <div class="seal" aria-hidden="true"></div>
+     <h2 tabindex="-1">Your lantern is lit!</h2>
+     <p id="promise"></p>
+     <button type="button" id="undo">Undo my lantern</button>
+    </section>
+    <a id="watch">View the gathering →</a>
+   </aside>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section id="legend" aria-label="How practice milestones shape the village">
+   <div><b>Alpha</b><span>Campfires kindle</span></div>
+   <div><b>Serving</b><span>Houses rise</span></div>
+   <div><b>Baptism</b><span>The river sparkles</span></div>
+   <div><b>Invitations</b><span>Travellers arrive</span></div>
+  </section>
+  <footer><span id="scope"></span><a id="weekly" href="/village" hidden>Weekly village →</a></footer>
+ </main>
+ <dialog id="setup">
+  <form method="dialog">
+   <div class="eyebrow">Projector view</div>
+   <h2>New gathering</h2>
+   <p>Start at zero with a fresh QR code. Keep this gathering’s address to return later. The weekly village stays intact.</p>
+   <label>Lanterns to light the star <input id="target" type="number" min="1" max="99" required value="3"></label>
+   <div class="tools"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="start">Start gathering</button></div>
+  </form>
+ </dialog>
+</body>
+</html>

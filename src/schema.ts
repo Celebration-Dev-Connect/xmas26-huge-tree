@@ -20,3 +20,10 @@ export const sessions = pgTable('practice_sessions', {
   person: text().notNull(),
   expires: timestamp({withTimezone:true}).notNull()
 });
+
+// Independent of practice profiles. Each round has a different visitor digest.
+export const lights = pgTable('village_lights', {
+  circle: text().notNull(),
+  visitor: text().notNull(),
+  choice: text().notNull()
+}, t=>[primaryKey({columns:[t.circle,t.visitor]})]);

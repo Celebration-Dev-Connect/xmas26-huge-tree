@@ -113,6 +113,9 @@ it('restores sessions, achievements, member choices and leader follow-ups after 
     .set('Cookie',cookie).set('X-Pathway','practice').send(body);
   try{
     const member=await login('1002'),leader=await login('1001');
+    const circle='/api/village?circle=1-1234567890abcdef12345678';
+    const guest=(await request(server.service).get(circle)).headers['set-cookie'][0].split(';')[0];
+    await post(guest,circle,{choice:'encourage'}).expect(200);
     const save=(fields:object)=>post(member,'/api/action',{on:true,...fields});
     await save({kind:'badge',index:1}).expect(200);
     await save({kind:'badge',index:8,team:'Production'}).expect(200);
@@ -126,6 +129,7 @@ it('restores sessions, achievements, member choices and leader follow-ups after 
 
     await server.close();
     server=await start();
+    expect((await get(guest,circle)).body).toMatchObject({total:1,goal:1,mine:'encourage'});
     const {body}=await get(member);
     expect(body.earned.sort()).toEqual([1,8]);
     expect(body).toMatchObject({me:{id:'1002'},team:'Production',solved:[1],responses:{1:'Follow up'},
@@ -141,3 +145,48 @@ it('restores sessions, achievements, member choices and leader follow-ups after 
     await rm(path,{recursive:true,force:true});
   }
 },30000);
+
+describe('The Living Village',()=>{
+  const route='/api/village?circle=2-0123456789abcdef01234567';
+  const light=(guest:ReturnType<typeof request.agent>,body:object)=>guest.post(route).set('X-Pathway','practice').send(body);
+  it('serves a scannable gathering without a profile or the practice directory',async()=>{
+    const offline=createApp(opened.db,async()=>{throw Error('directory offline')},createScribe(''));
+    for(const path of ['/village','/light'])await request(offline).get(path).expect(200,/Carry the Light/);
+    await request(offline).get('/qr.js').expect(200,/var qrcode = function/);
+    const guest=request.agent(offline);
+    const second=request.agent(offline);
+    const weekly=await guest.get('/api/village').expect(200);
+    expect((await guest.get(route)).body).toMatchObject({total:0,goal:2,mine:null,group:0});
+    await second.get(route).expect(200);
+    await Promise.all([light(guest,{choice:'seat'}).expect(200),light(guest,{choice:'seat'}).expect(200)]);
+    expect((await light(guest,{choice:'help'})).body).toMatchObject({total:1,mine:'seat'});
+    expect((await second.get(route)).body).toMatchObject({total:1,mine:null});
+    await light(second,{choice:'help'}).expect(200);
+    expect((await guest.get(route)).body).toMatchObject({total:2,mine:'seat'});
+    expect((await guest.get('/api/village')).body).toEqual(weekly.body);
+    expect((await light(guest,{choice:null})).body).toMatchObject({total:1,mine:null});
+    expect((await second.get(route)).body).toMatchObject({total:1,mine:'help'});
+  });
+  it('rejects invalid codes, arbitrary input and writes without an anonymous cookie',async()=>{
+    const guest=request.agent(app);
+    await light(guest,{choice:'invite'}).expect(400);
+    for(const code of ['','0-0123456789abcdef01234567','100-0123456789abcdef01234567','abc','2-1234'])
+      await guest.get('/api/village').query({circle:code}).expect(400);
+    await guest.get(route).expect(200);
+    await guest.post(route).send({choice:'help'}).expect(400);
+    for(const body of [{},{choice:-1},{choice:'other'},{choice:'seat',note:'private'}])await light(guest,body).expect(400);
+  });
+  it('reflects badge and weekly quest changes in aggregate, including undo',async()=>{
+    const member=await signIn('1005');
+    const before=(await request(app).get('/api/village')).body;
+    const set=(on:boolean,fields:object)=>member.post('/api/action').set('X-Pathway','practice').send({on,...fields}).expect(200);
+    for(const on of [true,false]){
+      for(const index of [1,7,8,9])await set(on,{kind:'badge',index,team:'Production'});
+      await set(on,{kind:'lantern',choice:2});
+      const result=(await request(app).get('/api/village')).body;
+      const delta=on?1:0;
+      expect(result).toEqual({total:before.total+delta,goal:8,group:before.group+delta,mine:null,
+        fires:before.fires+delta,river:before.river+delta,homes:before.homes+delta,travellers:before.travellers+delta});
+    }
+  });
+});
