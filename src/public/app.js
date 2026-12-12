@@ -59,32 +59,46 @@ const landmarks=[
  ['Jerusalem','Acts 2:42–47','The early church in Jerusalem gathered in homes to share meals, learn and pray.','Talk with the Connect Groups team about preparing to lead a group of your own.']
 ];
 const roman=['I','II','III','IV','V','VI'];
-const wide=[[603,345],[358,329],[153,312],[327,181],[541,149],[148,98]];
-const tall=[[283,356],[119,397],[66,260],[217,240],[212,112],[84,66]];
+// Positions follow course order. Keep these indices in sync with stored seals.
+const wide=[[613,94],[382,126],[147,155],[162,313],[381,344],[613,367]];
+const tall=[[273,56],[110,124],[246,208],[92,277],[245,351],[110,424]];
 const routes=[
- ['M603 345 C571 314 554 378 506 354 S446 307 358 329','M358 329 C297 335 279 284 227 302 S186 319 153 312','M153 312 C108 300 111 266 152 249 S209 173 275 184 L327 181','M327 181 C404 199 415 128 473 152 Q508 166 541 149','M541 149 C639 144 591 74 466 75 S319 112 268 103 208 93 148 98'],
- ['M283 356 C245 354 237 327 199 343 S191 397 119 397','M119 397 C40 407 17 366 15 325 S16 260 66 260','M66 260 C136 249 89 161 159 172 S141 249 217 240','M217 240 C321 250 324 118 212 112','M212 112 C157 114 183 45 84 66']
+ ['M613 94 C530 48 520 158 382 126','M382 126 C274 143 306 84 147 155','M147 155 C22 142 20 339 162 313','M162 313 C218 285 254 370 312 339 Q344 325 381 344','M381 344 C478 360 486 310 551 350 Q583 370 613 367'],
+ ['M273 56 C176 24 218 125 110 124','M110 124 C290 98 155 216 246 208','M246 208 C131 192 194 292 92 277','M92 277 C209 266 127 353 245 351','M245 351 C141 341 213 447 110 424']
 ];
 function cartography(mobile){
  const points=mobile?tall:wide,w=mobile?360:768,h=mobile?540:512;
- const plates=mobile?[[119,360],[66,223],[217,214],[212,85]]:[[358,273],[153,262],[327,143],[541,107]];
+ const plates=points.slice(1).map(([x,y])=>[x,y-(mobile?32:47)]);
  const roads=routes[+mobile].map((d,i)=>`<path d="${d}" stroke="var(--trail-edge,#fce1a0)" opacity=".65" stroke-width="5"/><path d="${d}" stroke="${earned(i)?'var(--trail-done,#921525)':'var(--trail,#744422)'}" stroke-width="${earned(i)?3.3:2.5}" stroke-dasharray="${earned(i+1)&&earned(i)?'none':'5 7'}"/>`).join('');
  return `<div class="${mobile?'short':'wide'}">
  <svg class="charted" viewBox="0 0 ${w} ${h}" aria-hidden="true" preserveAspectRatio="none" fill="none" stroke-linecap="round">${roads}</svg>
- ${plates.map(([x,y],i)=>`<span aria-hidden="true" class="engraving" style="left:${x/w*100}%;top:${y/h*100}%;background-position:${i%2*100}% ${i>1?100:0}%"></span>`).join('')}
+ ${plates.map(([x,y],i)=>`<span aria-hidden="true" class="engraving${i===4?' holy-city':''}" style="left:${x/w*100}%;top:${y/h*100}%;background-position:${i%2*100}% ${i===4?-21:i>1?100:0}%"></span>`).join('')}
  ${points.map(([x,y],i)=>button('pick-'+i,`<span class="seal">${earned(i)?'✓':roman[i]}</span><span class="ribbon">${landmarks[i][0]}<em>${steps[i][0]}</em></span>`,'ancient-stop '+(s.focus===i?'current ':'')+(earned(i)?'sealed ':'')+(award===i?'imprint':''),`style="left:${x/w*100}%;top:${y/h*100}%" aria-label="${landmarks[i][0]}, ${nameOf(i)}${earned(i)?', completed':''}" ${pressed(s.focus===i)}`)).join('')}</div>`
+}
+function routeControls(i){
+ const last=landmarks.length-1;
+ const markers=landmarks.map((_,j)=>`<span class="${i===j?'here':''} ${earned(j)?'collected':''}">${earned(j)?'✓':''}</span>`).join('');
+ return `<div class="route-nav" role="group" aria-label="Browse landmarks">
+   ${button('route-prev',icon('next',16)+'Previous','route-step',i===0?'disabled':'aria-label="Previous stop, '+landmarks[i-1][0]+'"')}
+   <div class="route-position"><span class="tiny">Stop ${i+1} of ${landmarks.length}</span>
+     <div class="route-markers" aria-hidden="true">${markers}</div>
+   </div>
+   ${button('route-next','Next'+icon('next',16),'route-step',i===last?'disabled':'aria-label="Next stop, '+landmarks[i+1][0]+'"')}
+ </div>`;
 }
 function map(){
  const i=s.focus,[place,verse,story,act]=landmarks[i],done=earned(i),n=next();
  const label=done?'Seal collected':i===n?'Suggested next step':'Explore this step';
  const scripture='https://www.biblegateway.com/passage/?search='+encodeURIComponent(verse.replace('–','-'))+'&version=KJV';
  return `<div class="atlas" role="group" aria-label="Symbolic journey from the Jordan River to Jerusalem">${cartography(false)}${cartography(true)}</div>
- <div class="journey"><div class="tiny warm">Stop ${roman[i]} &nbsp; · &nbsp; ${label}</div>
+ ${routeControls(i)}
+ <div class="journey"><div class="tiny warm">${label}</div>
  <div class="topic">${place} <i>${nameOf(i)}</i></div>
  <div class="reading">${story} <a href="${scripture}" target="_blank" rel="noopener noreferrer">${verse}</a></div>
  <div class="desc">${done?'Your '+place+' seal is in your collection.':act}</div>
  <div class="actions">${done?((n>=0?button('pick-'+n,'Explore '+steps[n][0]+icon('arrow'),'action'):button('page-1','See all badges','action'))+button('mark-'+i,'Undo completion')):button('mark-'+i,icon('check')+'Mark complete','action')+(!s.requests.includes(i)?button('ask-'+i,'Ask my leader'):'')}</div>
- ${s.requests.includes(i)?help(i):done?'':'<div class="note">Asking for help shares your name and this step with your leader.</div>'}</div>`
+ ${s.requests.includes(i)?help(i):done?'':'<div class="note">Asking for help shares your name and this step with your leader.</div>'}
+ ${i===1?invitation():''}</div>`
 }
 function siteBadge(i){
  if(i>=6)return patch(i);
@@ -116,12 +130,23 @@ function detail(i,album=false){
  <div class="actions">${got?((!album&&n!==-1)?button('pick-'+n,'Explore '+steps[n][0]+icon('arrow'),'action'):!album?button('page-1','See my badges','action'):'')+button('mark-'+i,'Undo completion'):button('mark-'+i,icon('check')+(album?'Add to my badges':'Mark complete'),'action')+(i<6&&!s.requests.includes(i)?button('ask-'+i,'Ask my leader'): '')}</div>
  ${!got&&i<6&&!s.requests.includes(i)?'<div class="note">Asking for help shares your name and this step with your leader.</div>':''}${help(i)}</div></div>`
 }
+function invitation(){
+ const subject='Join me for Alpha at Celebration Church';
+ const draft='Hi! Would you like to come to Alpha at Celebration Church with me? We can share a meal and talk about the big questions of life and faith. You can bring any question, or just listen. Would you like me to save you a seat?\r\n\r\nhttps://www.celebrationedmonton.com/';
+ return `<details class="invite">
+  <summary>Invite a friend to Alpha</summary>
+  <label>Invitation preview<textarea readonly>${safe(draft)}</textarea></label>
+  <div class="actions"><a class="action" href="mailto:?subject=${encodeURIComponent(subject)}&amp;body=${encodeURIComponent(draft)}">Open email draft ${icon('arrow')}</a>
+  ${button('invitecopy','Copy invitation')}</div>
+  <p class="note">Add a recipient and edit the message in your email app. Come back to light your lantern after inviting someone.</p>
+ </details>`;
+}
 function quest(){
  const count=questData.count;
  return `<div class="screen"><div class="split"><div><div class="tiny warm">${safe(questData.name)}</div><div class="title">Make room at the table</div><div class="desc">This week, let’s offer eight small acts of welcome together. Light one lantern per person. Only the group total is shared.</div><div class="topic">${count>=8?'Goal reached · '+count+' welcomes':count+' of 8 lanterns lit'}</div></div>
  <div class="quest art"><svg viewBox="0 0 300 205" role="img" aria-label="${count} glowing paper lanterns"><rect width="300" height="205" rx="12" fill="var(--sky,#ffd997)"/><circle cx="150" cy="131" r="67" fill="var(--moon,#ffeeb7)"/><path fill="var(--hills,#7b9e72)" d="M0 141 72 97 166 163 244 99 300 143V205H0Z"/><path fill="#195345" d="M0 142Q40 121 117 165T300 125V205H0Z"/><path fill="none" d="M-4 5Q150 99 304 5" stroke="var(--cord,#284e3f)" stroke-width="3"/>
  ${Array.from({length:8},(_,i)=>{const x=23+i*36,y=52-45*((x-150)/150)**2;return `<g class="${i<count?'lit':'unlit'}" transform="translate(${x} ${y})"><path d="M0 0v15" stroke="var(--cord,#284e3f)" stroke-width="2"/><rect x="-13" y="10" width="26" height="35" rx="12" fill="${i<count?'#ed6036':'#af9771'}"/><ellipse cy="27" rx="8" ry="16" fill="${i<count?'#ffbb50':'#c6af84'}"/><ellipse cy="27" rx="4" ry="12" fill="${i<count?'#fff9bb':'#ceb68c'}"/><path d="M-7 11H7m-14 33H7" stroke="#22463f" stroke-width="4"/></g>`}).join('')}<path d="M80 150h140l27 26H53Z" fill="#d88a4e"/><path d="M53 176h194v7H53Zm12 7h10v22H65Zm160 0h10v22h-10Z" fill="#713e2b"/>${[96,150,204].map(x=>`<ellipse cx="${x}" cy="165" rx="15" ry="6" fill="#fff6d4"/><path d="M${x-4} 142h9v13h-9Z" fill="#fff5d6"/><path d="M${x} 142q-7-4 1-12 6 9-1 12" fill="#f26b31"/>`).join('')}</svg></div></div></div>
- <div class="panel">${s.joined?`<div class="topic">${count>=8?"Every lantern is lit!":"Your lantern is glowing."}</div><div class="desc">${count>=8?"Your group reached its goal.":"Your group is one step closer."} At your next gathering, share what it felt like to welcome someone.</div><div class="actions">${button('join','Undo my contribution')}</div>`:`<div class="tiny">How did you welcome someone?</div>${options.map((o,i)=>`<label class="opt"><input type="radio" name="welcome" value="${i}" ${s.quest===i?'checked':''}>${o}</label>`).join('')}<div class="actions">${button('join','Light my lantern','action',s.quest<0?'disabled style="opacity:.5"':'')}</div><div class="note">Your group sees the total only.</div>`}</div>`
+ <div class="panel">${invitation()}${s.joined?`<div class="topic">${count>=8?"Every lantern is lit!":"Your lantern is glowing."}</div><div class="desc">${count>=8?"Your group reached its goal.":"Your group is one step closer."} At your next gathering, share what it felt like to welcome someone.</div><div class="actions">${button('join','Undo my contribution')}</div>`:`<div class="tiny">How did you welcome someone?</div>${options.map((o,i)=>`<label class="opt"><input type="radio" name="welcome" value="${i}" ${s.quest===i?'checked':''}>${o}</label>`).join('')}<div class="actions">${button('join','Light my lantern','action',s.quest<0?'disabled style="opacity:.5"':'')}</div><div class="note">Your group sees the total only.</div>`}</div>`
 }
 function chime(){
  try{ctx=ctx||new AudioContext();ctx.resume();[523,659,784,1046].forEach((f,i)=>{const t=ctx.currentTime+.1*i,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.08,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.62)})}catch{}
@@ -137,7 +162,7 @@ const verses=[
 const dialog=document.getElementById('login'),search=document.getElementById('search'),results=document.getElementById('results');
 let me=null,questData=null,careData=null,ctx,award=-1,searchTimer,notifyTimer,busy=false,openingStop=null;
 let filter='',status='All',selected='',verseIndex=0,hint='',pendingPage=null;
-const blank=()=>({page:0,focus:1,album:1,quest:-1,sound:false,team:'Hospitality',earned:[],requests:[],responses:{},solved:[],joined:false});
+const blank=()=>({page:0,focus:0,album:0,quest:-1,sound:false,team:'Hospitality',earned:[],requests:[],responses:{},solved:[],joined:false});
 let s=blank();
 function notify(msg){
  const n=document.getElementById('notice');n.hidden=false;n.textContent=msg;
@@ -277,13 +302,13 @@ async function act(key,i){
  else if(key==='audio'){s.sound=!s.sound;if(s.sound)chime()}
  else if(key==='page'){await changePage(i)}
  else if(key==='pick'){s.focus=s.album=i;s.page=0}
- else if(!me){openLogin();return}
+ else if(!me && key!=='invitecopy'){openLogin();return}
  else if(key==='badge')s.album=i;
  else if(key==='verse'){verseIndex=i;hint=''}
  else if(key==='person'){selected=entries()[i].ref}
  else if(key==='refresh')careData=await api('care');
- else if(key==='copy'){
-   const area=shell.querySelector('textarea');
+ else if(key==='copy'||key==='invitecopy'){
+   const area=shell.querySelector(key==='copy'?'.care-detail textarea':'.invite textarea');
    try{await navigator.clipboard.writeText(area.value);notify('Draft copied. No message sent.')}
    catch{area.select();notify('Select Copy to copy this draft.')}return
  }else if(statuses[key]){
@@ -324,8 +349,36 @@ async function act(key,i){
  if(key==='pick'||key==='badge')shell.querySelector(key==='pick'?'.journey':'.panel,.detail')?.scrollIntoView({block:'nearest'});
  if(key==='page'||key==='signin'||key==='logout')window.scrollTo(0,0);
 }
+// Browsing never saves progress. Keep focus in the same map or control bar after rendering.
+function browse(stop,source){
+ if(stop<0||stop>=landmarks.length)return;
+ award=-1;
+ s.focus=s.album=stop;
+ render();
+ const route=source.classList.contains('route-step');
+ if(route){
+   const same=shell.querySelector(`[data-act="${source.dataset.act}"]`);
+   (same.disabled?shell.querySelector('.route-step:enabled'):same).focus({preventScroll:true});
+   root.querySelector('#route-announcement').textContent=landmarks[stop][0]+', '+nameOf(stop);
+ }else{
+   const current=[...shell.querySelectorAll('.atlas .current')].find(b=>b.offsetWidth);
+   current?.focus({preventScroll:true});
+   current?.scrollIntoView({block:'nearest'});
+ }
+}
+shell.addEventListener('keydown',e=>{
+ if(busy||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ const source=e.target.closest('.ancient-stop,.route-step');
+ if(!source)return;
+ const from=source.classList.contains('route-step')?s.focus:Number(source.dataset.act.split('-')[1]);
+ const target={ArrowLeft:from-1,ArrowRight:from+1,Home:0,End:landmarks.length-1}[e.key];
+ if(typeof target!=='number')return;
+ e.preventDefault();
+ browse(target,source);
+});
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled||busy)return;document.getElementById('notice').hidden=true;
+ if(b.classList.contains('route-step')){browse(s.focus+(b.dataset.act==='route-next'?1:-1),b);return}
  if(b.dataset.act==='theme'){pathwayTheme.toggle();return}
  const [key,v]=b.dataset.act.split('-');busy=true;
  try{

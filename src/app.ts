@@ -145,6 +145,9 @@ export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory) {
     }
     res.json(await state(db,p));
   });
+  app.use((_req,res)=>{
+    res.status(404).sendFile(fileURLToPath(new URL('./public/inn.html',import.meta.url)));
+  });
   app.use((error:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{
     console.error(error instanceof Error && error.message.startsWith('Practice PCO')?error.message:'Request failed');
     res.status(503).json({error:'Could not reach the practice service. Please try again.'});
