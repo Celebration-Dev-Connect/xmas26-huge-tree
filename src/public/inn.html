@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>404 · No room at the inn · The Pilgrim’s Path</title>
   <link rel="icon" href="/art/church.svg">
+  <script src="/theme.js"></script>
   <style>
     *{box-sizing:border-box}
     body{margin:0;min-height:100svh;display:grid;place-items:center;background:#091424;color:#ffedc7;font:16px/1.5 system-ui;text-align:center;padding:16px}
@@ -19,6 +20,11 @@
     button.open{background:#ffdf94;color:#7a321f;box-shadow:0 0 28px #ffb74587}
     a{display:inline-block;padding:12px 22px;background:#a81d32;color:white;font-weight:700;border-radius:10px;margin-top:14px;text-decoration:none}
     :focus-visible{outline:3px solid white;outline-offset:4px}
+    [data-theme=light] body{background:#f0d7ac;color:#422513}
+    [data-theme=light] main{background-image:radial-gradient(ellipse at top,#fff6dcee,#fce9c9da),url(/art/holy-land.jpg);box-shadow:0 12px 45px #45220b33}
+    [data-theme=light] small{color:#931e2a}
+    [data-theme=light] .star{color:#a76613}
+    [data-theme=light] :focus-visible{outline-color:#153f67}
     @media(prefers-reduced-motion:no-preference){.star{animation:shine 2s ease-in-out infinite alternate}@keyframes shine{to{transform:scale(1.12);text-shadow:0 0 38px #ffd05d}}}
   </style>
 </head>

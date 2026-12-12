@@ -349,7 +349,9 @@ function render(){
  ${me?.leader?button(lead?'page-0':'page-3',lead?'Member':'Leader','tab role-tab'):''}</nav>
  ${bonus}${body}
  <div class="row foot"><span class="trail-legend">Practice data · ${lead?'Edmonton':'Symbolic route'}</span>
+ <label class="appearance">Theme<select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
  ${button('login',me?'Switch profile':'Practice sign-in','text-link')}</div>`;
+ shell.querySelector('#theme-choice').value=pathwayTheme.preference;
 }
 async function changePage(i){
  if(!me && i!==0){openLogin(i);return}
@@ -476,6 +478,7 @@ shell.addEventListener('input',e=>{
  if(e.target.id==='care-search'){filter=e.target.value;selected='';shell.querySelector('.care-grid').innerHTML=careRows()}
 });
 shell.addEventListener('change',e=>{
+ if(e.target.id==='theme-choice')pathwayTheme.select(e.target.value);
  if(e.target.id==='status'){status=e.target.value;selected='';shell.querySelector('.care-grid').innerHTML=careRows()}
  if(e.target.name==='welcome'){s.quest=Number(e.target.value);const btn=shell.querySelector('[data-act="join"]');btn.disabled=false;btn.style.opacity=1}
  if(e.target.hasAttribute('data-team'))s.team=e.target.value;

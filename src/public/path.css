@@ -405,3 +405,10 @@ html[data-theme=dark]{
  #pilgrim .tabs:has([data-act="page-8"]){padding:0 3px;gap:2px}
  #pilgrim .tabs:has([data-act="page-8"]) .tab{font-size:11px}
 }
+
+#pilgrim .foot .appearance{display:flex;align-items:center;gap:8px;font:inherit;margin:0}
+#pilgrim .appearance select{width:auto;margin:0;min-height:36px;padding:5px 9px;font-size:13px;color:var(--ink)}
+@container(max-width:490px){
+ #pilgrim .foot .trail-legend{flex-basis:100%;text-align:center}
+ #pilgrim .appearance select{font-size:16px;min-height:42px}
+}

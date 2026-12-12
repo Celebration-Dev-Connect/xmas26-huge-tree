@@ -93,3 +93,26 @@ it('keeps a typed Scribe note on device, lets the member override the suggestion
   expect(calls).toHaveLength(1);
   expect(JSON.parse(String(calls[0][1]?.body))).toEqual({topic:1});
 });
+
+it('starts in system mode, respects an override, then follows the device again',()=>{
+  let onChange=()=>{};
+  const media={matches:true,addEventListener:(_event:string,listener:()=>void)=>{onChange=listener}};
+  dom.window.matchMedia=vi.fn().mockReturnValue(media);
+  boot();
+  const choice=doc.querySelector<HTMLSelectElement>('#theme-choice')!;
+  expect(choice.value).toBe('system');
+  expect(doc.documentElement.dataset.theme).toBe('dark');
+  media.matches=false;onChange();
+  expect(doc.documentElement.dataset.theme).toBe('light');
+  button('theme').click();
+  expect(choice.value).toBe('dark');
+  expect(dom.window.localStorage.getItem('pilgrim-theme')).toBe('dark');
+  onChange();
+  expect(doc.documentElement.dataset.theme).toBe('dark');
+  choice.value='system';
+  choice.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  expect(dom.window.localStorage.getItem('pilgrim-theme')).toBeNull();
+  expect(doc.documentElement.dataset.theme).toBe('light');
+  media.matches=true;onChange();
+  expect(button('theme').getAttribute('aria-pressed')).toBe('true');
+});
