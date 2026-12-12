@@ -14,6 +14,7 @@ Someone curious about Alpha may want a person to meet them after church. Someone
 
 ## How the demo works
 
+- Use the moon or sun beside the sound button to switch between parchment and dark mode in either workspace. The app follows your device until you choose a theme, then remembers it in this browser across practice profiles.
 - The six locations are symbolic. The stories connect Joshua 3, Matthew 16, Joshua 6, John 11 and Acts 11 and 2 with Celebration's pathway. The Isaiah puzzle uses excerpts of Isaiah 58:7–9 (KJV).
 - [Practice Planning Center](PCO.md) supplies fictional adult profiles, groups, registrations, serving teams, plans and check-ins. The server reads a cached five-minute snapshot using the practice bearer token on loopback. The mock has no OAuth endpoints. Sign-in selects a practice identity for an eight-hour, in-memory session. Restarting the app requires signing in again.
 - Anyone can choose an invented adult profile. This is a public demo. Never enter real names or connect real accounts. Badges and answers stay out of the leader dashboard. Progress and tasks are saved per practice profile in Postgres. Member requests can be withdrawn.

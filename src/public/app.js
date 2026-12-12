@@ -11,6 +11,8 @@ const paths={
  peak:'M1 20 10 4l9 16H1 M13 9l3-3 7 14h-4 M6 12l3 1 2-2 3 2',
  flag:'M5 22V3c6-4 8 4 15 0v11c-7 4-9-4-15 0',
  check:'M5 12l5 5L20 6', next:'m9 5 7 7-7 7',arrow:'M3 12h18m-8-8 8 8-8 8',
+ moon:'M21 13a9 9 0 1 1-10-10 7.5 7.5 0 0 0 10 10ZM17 3v5m-2.5-2.5h5',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  muted:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
  sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
@@ -66,7 +68,7 @@ const routes=[
 function cartography(mobile){
  const points=mobile?tall:wide,w=mobile?360:768,h=mobile?540:512;
  const plates=mobile?[[119,360],[66,223],[217,214],[212,85]]:[[358,273],[153,262],[327,143],[541,107]];
- const roads=routes[+mobile].map((d,i)=>`<path d="${d}" stroke="#fce1a0" opacity=".65" stroke-width="5"/><path d="${d}" stroke="${earned(i)?'#921525':'#744422'}" stroke-width="${earned(i)?3.3:2.5}" stroke-dasharray="${earned(i+1)&&earned(i)?'none':'5 7'}"/>`).join('');
+ const roads=routes[+mobile].map((d,i)=>`<path d="${d}" stroke="var(--trail-edge,#fce1a0)" opacity=".65" stroke-width="5"/><path d="${d}" stroke="${earned(i)?'var(--trail-done,#921525)':'var(--trail,#744422)'}" stroke-width="${earned(i)?3.3:2.5}" stroke-dasharray="${earned(i+1)&&earned(i)?'none':'5 7'}"/>`).join('');
  return `<div class="${mobile?'short':'wide'}">
  <svg class="charted" viewBox="0 0 ${w} ${h}" aria-hidden="true" preserveAspectRatio="none" fill="none" stroke-linecap="round">${roads}</svg>
  ${plates.map(([x,y],i)=>`<span aria-hidden="true" class="engraving" style="left:${x/w*100}%;top:${y/h*100}%;background-position:${i%2*100}% ${i>1?100:0}%"></span>`).join('')}
@@ -117,8 +119,8 @@ function detail(i,album=false){
 function quest(){
  const count=questData.count;
  return `<div class="screen"><div class="split"><div><div class="tiny warm">${safe(questData.name)}</div><div class="title">Make room at the table</div><div class="desc">This week, let’s offer eight small acts of welcome together. Light one lantern per person. Only the group total is shared.</div><div class="topic">${count>=8?'Goal reached · '+count+' welcomes':count+' of 8 lanterns lit'}</div></div>
- <div class="quest art"><svg viewBox="0 0 300 205" role="img" aria-label="${count} glowing paper lanterns"><rect width="300" height="205" rx="12" fill="#ffd997"/><circle cx="150" cy="131" r="67" fill="#ffeeb7"/><path fill="#7b9e72" d="M0 141 72 97 166 163 244 99 300 143V205H0Z"/><path fill="#195345" d="M0 142Q40 121 117 165T300 125V205H0Z"/><path fill="none" d="M-4 5Q150 99 304 5" stroke="#284e3f" stroke-width="3"/>
- ${Array.from({length:8},(_,i)=>{const x=23+i*36,y=52-45*((x-150)/150)**2;return `<g transform="translate(${x} ${y})"><path d="M0 0v15" stroke="#284e3f" stroke-width="2"/><rect x="-13" y="10" width="26" height="35" rx="12" fill="${i<count?'#ed6036':'#af9771'}"/><ellipse cy="27" rx="8" ry="16" fill="${i<count?'#ffbb50':'#c6af84'}"/><ellipse cy="27" rx="4" ry="12" fill="${i<count?'#fff9bb':'#ceb68c'}"/><path d="M-7 11H7m-14 33H7" stroke="#22463f" stroke-width="4"/></g>`}).join('')}<path d="M80 150h140l27 26H53Z" fill="#d88a4e"/><path d="M53 176h194v7H53Zm12 7h10v22H65Zm160 0h10v22h-10Z" fill="#713e2b"/>${[96,150,204].map(x=>`<ellipse cx="${x}" cy="165" rx="15" ry="6" fill="#fff6d4"/><path d="M${x-4} 142h9v13h-9Z" fill="#fff5d6"/><path d="M${x} 142q-7-4 1-12 6 9-1 12" fill="#f26b31"/>`).join('')}</svg></div></div></div>
+ <div class="quest art"><svg viewBox="0 0 300 205" role="img" aria-label="${count} glowing paper lanterns"><rect width="300" height="205" rx="12" fill="var(--sky,#ffd997)"/><circle cx="150" cy="131" r="67" fill="var(--moon,#ffeeb7)"/><path fill="var(--hills,#7b9e72)" d="M0 141 72 97 166 163 244 99 300 143V205H0Z"/><path fill="#195345" d="M0 142Q40 121 117 165T300 125V205H0Z"/><path fill="none" d="M-4 5Q150 99 304 5" stroke="var(--cord,#284e3f)" stroke-width="3"/>
+ ${Array.from({length:8},(_,i)=>{const x=23+i*36,y=52-45*((x-150)/150)**2;return `<g class="${i<count?'lit':'unlit'}" transform="translate(${x} ${y})"><path d="M0 0v15" stroke="var(--cord,#284e3f)" stroke-width="2"/><rect x="-13" y="10" width="26" height="35" rx="12" fill="${i<count?'#ed6036':'#af9771'}"/><ellipse cy="27" rx="8" ry="16" fill="${i<count?'#ffbb50':'#c6af84'}"/><ellipse cy="27" rx="4" ry="12" fill="${i<count?'#fff9bb':'#ceb68c'}"/><path d="M-7 11H7m-14 33H7" stroke="#22463f" stroke-width="4"/></g>`}).join('')}<path d="M80 150h140l27 26H53Z" fill="#d88a4e"/><path d="M53 176h194v7H53Zm12 7h10v22H65Zm160 0h10v22h-10Z" fill="#713e2b"/>${[96,150,204].map(x=>`<ellipse cx="${x}" cy="165" rx="15" ry="6" fill="#fff6d4"/><path d="M${x-4} 142h9v13h-9Z" fill="#fff5d6"/><path d="M${x} 142q-7-4 1-12 6 9-1 12" fill="#f26b31"/>`).join('')}</svg></div></div></div>
  <div class="panel">${s.joined?`<div class="topic">${count>=8?"Every lantern is lit!":"Your lantern is glowing."}</div><div class="desc">${count>=8?"Your group reached its goal.":"Your group is one step closer."} At your next gathering, share what it felt like to welcome someone.</div><div class="actions">${button('join','Undo my contribution')}</div>`:`<div class="tiny">How did you welcome someone?</div>${options.map((o,i)=>`<label class="opt"><input type="radio" name="welcome" value="${i}" ${s.quest===i?'checked':''}>${o}</label>`).join('')}<div class="actions">${button('join','Light my lantern','action',s.quest<0?'disabled style="opacity:.5"':'')}</div><div class="note">Your group sees the total only.</div>`}</div>`
 }
 function chime(){
@@ -244,7 +246,8 @@ function render(){
  const bonus=s.page===1&&s.solved.length===3?'<div class="nudge">✦ Scroll Keeper · All three Isaiah fragments restored</div>':'';
  const body=[map,atlasAlbum,quest,leader,leader,leader,scrollGame,profile][s.page]();
  shell.innerHTML=`<div class="row top"><div class="pair">${logo}</div><div class="heading-title">The Pilgrim’s Path<small>${lead?'Leader workspace':identity}</small></div>
- <div class="pair">${button('audio',icon(s.sound?'sound':'muted',18),'ico','aria-label="Badge sound" '+pressed(s.sound))}
+ <div class="pair tools">${button('theme',icon('moon',19)+icon('sun',19),'ico theme','aria-label="Dark mode" title="Dark mode" '+pressed(pathwayTheme.dark))}
+ ${button('audio',icon(s.sound?'sound':'muted',18),'ico','aria-label="Badge sound" '+pressed(s.sound))}
  ${me?button('page-7',safe(me.first)+' ▾','account','aria-label="View my profile"'):button('login','Sign in','account')}</div></div>
  <nav class="tabs" aria-label="Pathway">${tabs.map(i=>button('page-'+i,icon(['trail','medals','group','inbox','heart','calendar','flag'][i])+labels[i],'tab',pressed(s.page===i))).join('')}
  ${me?.leader?button(lead?'page-0':'page-3',lead?'Member':'Leader','tab role-tab'):''}</nav>
@@ -323,6 +326,7 @@ async function act(key,i){
 }
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled||busy)return;document.getElementById('notice').hidden=true;
+ if(b.dataset.act==='theme'){pathwayTheme.toggle();return}
  const [key,v]=b.dataset.act.split('-');busy=true;
  try{
    await act(key,Number(v));

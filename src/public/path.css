@@ -96,7 +96,7 @@
 #pilgrim .tab[aria-pressed=true]{color:var(--pine)}
 #pilgrim .heading-title{font:normal clamp(20px,4cqw,39px)/1.15 Georgia,serif;letter-spacing:-.04em;text-align:center}
 #pilgrim .heading-title small{display:block;font:700 9px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.19em;color:#871826;margin-top:3px}
-#pilgrim .atlas{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;background:center/100% 100% no-repeat var(--wide-art);overflow:hidden;border-bottom:2px solid #714326;--dia:clamp(29px,4.7cqw,49px)}
+#pilgrim .atlas{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;--atlas-art:var(--wide-art);background:center/100% 100% no-repeat var(--atlas-art);overflow:hidden;border-bottom:2px solid #714326;--dia:clamp(29px,4.7cqw,49px)}
 #pilgrim .charted{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pilgrim .ancient-stop{display:flex;position:absolute;flex-direction:column;align-items:center;transform:translate(-50%,calc(var(--dia) / -2));white-space:nowrap;line-height:1.1;color:#341806;font-family:Georgia,serif;font-weight:bold;letter-spacing:-.03em;border-radius:6px;z-index:1}
 #pilgrim .engraving{position:absolute;pointer-events:none;background-image:var(--places);background-size:200% 200%;mix-blend-mode:multiply;aspect-ratio:1;transform:translate(-50%,-50%);width:19%;filter:grayscale(.6) contrast(1.05);opacity:.91}
@@ -151,7 +151,7 @@
  #pilgrim .heading-title small{font-size:9px}
  #pilgrim .insignia{width:114px}
  #pilgrim .tabs{gap:4cqw;justify-content:space-evenly}
- #pilgrim .atlas{aspect-ratio:2/3;background-image:url(/art/holy-land-portrait.jpg);--dia:clamp(26px,7.7cqw,40px)}
+ #pilgrim .atlas{aspect-ratio:2/3;--atlas-art:url(/art/holy-land-portrait.jpg);--dia:clamp(26px,7.7cqw,40px)}
  #pilgrim .atlas .short{display:block}
  #pilgrim .atlas .wide{display:none}
  #pilgrim .engraving{width:29%}
@@ -248,3 +248,72 @@ body{margin:0;padding:clamp(10px,2.6vw,34px) 12px}
 #pilgrim #notice{pointer-events:none}
 #pilgrim .role-tab{color:var(--pine)}
 #pilgrim .member .tab{flex-shrink:0}
+
+/* The two icons share one toggle, so switching never rebuilds an open form. */
+#pilgrim .top .tools{gap:3px}
+#pilgrim .top .ico{min-width:40px;border-radius:50%}
+#pilgrim .theme{background:var(--tint);color:var(--ember)}
+#pilgrim .theme[aria-pressed=false] svg:last-child,
+#pilgrim .theme[aria-pressed=true] svg:first-child{display:none}
+@container(max-width:365px){
+ #pilgrim .top .insignia{width:32cqw}
+ #pilgrim .top .account{max-width:30cqw;padding-inline:10px}
+ #pilgrim .top .tools{gap:0}
+}
+
+html[data-theme=dark]{
+ color-scheme:dark;
+ background:radial-gradient(ellipse at 50% 5%,#213245,transparent 75%),#080e17;
+}
+[data-theme=dark] #pilgrim{
+ color-scheme:dark;
+ --paper:#141f2b;--ink:#fff1d6;--mut:#d2c6b4;--tint:#283747;--rule:#495767;
+ --pine:#aa2039;--sun:#ffb570;--ember:#ffcf88;
+ --trail-edge:#08101d;--trail:#f8cf87;--trail-done:#ff937c;
+}
+[data-theme=dark] #pilgrim .cp-shell{
+ background:radial-gradient(ellipse at top,#243449,var(--paper) 64%);
+ border-color:#847352;
+}
+[data-theme=dark] #pilgrim .insignia{filter:brightness(0) invert(93%) sepia(20%)}
+[data-theme=dark] #pilgrim .heading-title{border-color:var(--rule)}
+[data-theme=dark] #pilgrim .tabs{border-color:#83533f}
+[data-theme=dark] #pilgrim :is(.heading-title small,.tab[aria-pressed=true],.role-tab,.text-link,.reading a,.journey .topic i,.person[aria-pressed=true],.award-copy){color:var(--ember)}
+[data-theme=dark] #pilgrim .summary b{color:var(--ink)}
+[data-theme=dark] #pilgrim :is(.foot,.nudge,.status,.care-detail,dialog){background:#1d2a39;border-color:var(--rule)}
+[data-theme=dark] #pilgrim :is(input[type=search],select,textarea,.care-detail textarea){background:#0e1824;border-color:#758190}
+[data-theme=dark] #pilgrim input{accent-color:var(--ember)}
+[data-theme=dark] #pilgrim input::placeholder{color:#b5b7bd}
+[data-theme=dark] #pilgrim dialog::backdrop{background:#030810cc}
+[data-theme=dark] #pilgrim :focus-visible{outline:3px solid #96ddff;outline-offset:2px}
+
+/* Moonlit parchment. Tint just the paper, leaving the wax and lettering intact. */
+[data-theme=dark] #pilgrim .atlas{
+ background:#14263b;border-color:#89704c;
+}
+[data-theme=dark] #pilgrim .atlas::before{
+ content:"";position:absolute;inset:0;background:var(--atlas-art) center/100% 100%;
+ filter:grayscale(1) invert(1) sepia(.7);mix-blend-mode:screen;opacity:.55;
+}
+[data-theme=dark] #pilgrim .engraving{
+ mix-blend-mode:screen;filter:grayscale(1) invert(1) sepia(1) saturate(1.6);opacity:.95;
+}
+[data-theme=dark] #pilgrim .ancient-stop{color:var(--ink)}
+[data-theme=dark] #pilgrim .ribbon{text-shadow:0 1px 3px #060d17,0 0 6px #060d17}
+[data-theme=dark] #pilgrim .ribbon:before{background:radial-gradient(ellipse closest-side,#0e1a2aa6,transparent)}
+[data-theme=dark] #pilgrim .current .seal{outline-color:var(--ember);box-shadow:inset 0 0 0 3px #881820,inset 0 0 0 4px #edab70,0 0 17px #ffb45cbb}
+[data-theme=dark] #pilgrim .journey{background:linear-gradient(110deg,#1f2e40,var(--paper))}
+[data-theme=dark] #pilgrim .journey .desc{color:var(--mut)}
+[data-theme=dark] #pilgrim .journey .reading{color:var(--ink)}
+[data-theme=dark] #pilgrim .journey .alt{border-color:#857356}
+[data-theme=dark] #pilgrim .empty .roundel{filter:sepia(.65) brightness(.76)}
+[data-theme=dark] #pilgrim .verse{
+ background-image:linear-gradient(#101b2bd9,#101b2bee),var(--wide-art);
+ box-shadow:inset 0 0 44px #080e18;
+}
+[data-theme=dark] #pilgrim .verse .alt{background:var(--tint);border-color:#987b51;box-shadow:0 2px 3px #080e18}
+[data-theme=dark] #pilgrim .quest{
+ --sky:#142234;--moon:#d6e2e6;--hills:#425970;--cord:#a59477;background:var(--sky);
+}
+[data-theme=dark] #pilgrim .quest .lit{filter:drop-shadow(0 0 6px #ffb53c)}
+[data-theme=dark] #pilgrim .quest .unlit{filter:saturate(.35) brightness(.64)}
