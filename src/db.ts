@@ -14,6 +14,9 @@ import * as schema from "./schema.ts";
 export type Db = ReturnType<typeof drizzlePglite<typeof schema>>;
 
 async function initialize(db:Db) {
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS practice_sessions (
+    digest text PRIMARY KEY, person text NOT NULL, expires timestamptz NOT NULL
+  )`);
   await db.execute(sql`CREATE TABLE IF NOT EXISTS journal (
     person text NOT NULL, item text NOT NULL, value text NOT NULL, PRIMARY KEY(person,item)
   )`);

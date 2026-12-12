@@ -92,12 +92,20 @@ it('keeps a typed Scribe note on device, lets the member override the suggestion
   const calls=api.mock.calls.filter(([url])=>url==='/api/scribe');
   expect(calls).toHaveLength(1);
   expect(JSON.parse(String(calls[0][1]?.body))).toEqual({topic:1});
+  expect(dom.window.sessionStorage.getItem('pilgrim-drafts')).not.toContain(field.value);
+  button('rewrite').click();
+  await vi.waitFor(()=>expect(button('reopen')).toBeTruthy());
+  button('reopen').click();
+  await vi.waitFor(()=>expect(doc.querySelector('.letter')?.textContent).toContain('<b>plain text</b>'));
+  expect(api.mock.calls.filter(([url])=>url==='/api/scribe')).toHaveLength(1);
 });
 
 it('starts in system mode, respects an override, then follows the device again',()=>{
   let onChange=()=>{};
   const media={matches:true,addEventListener:(_event:string,listener:()=>void)=>{onChange=listener}};
   dom.window.matchMedia=vi.fn().mockReturnValue(media);
+  // An old header toggle used to pin light mode across reloads.
+  dom.window.localStorage.setItem('pilgrim-theme','light');
   boot();
   const choice=doc.querySelector<HTMLSelectElement>('#theme-choice')!;
   expect(choice.value).toBe('system');
@@ -105,13 +113,25 @@ it('starts in system mode, respects an override, then follows the device again',
   media.matches=false;onChange();
   expect(doc.documentElement.dataset.theme).toBe('light');
   button('theme').click();
-  expect(choice.value).toBe('dark');
-  expect(dom.window.localStorage.getItem('pilgrim-theme')).toBe('dark');
+  expect(choice.value).toBe('preview');
+  expect(doc.documentElement.dataset.theme).toBe('dark');
+  expect(dom.window.localStorage.getItem('pilgrim-appearance')).toBeNull();
+  dom.window.dispatchEvent(new dom.window.Event('focus'));
+  expect(choice.value).toBe('preview');
+  media.matches=true;
+  dom.window.dispatchEvent(new dom.window.Event('focus'));
+  expect(choice.value).toBe('system');
+  media.matches=false;onChange();
+  expect(doc.documentElement.dataset.theme).toBe('light');
+  expect(choice.options[0].textContent).toBe('System (light)');
+  choice.value='dark';
+  choice.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  expect(dom.window.localStorage.getItem('pilgrim-appearance')).toBe('dark');
   onChange();
   expect(doc.documentElement.dataset.theme).toBe('dark');
   choice.value='system';
   choice.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
-  expect(dom.window.localStorage.getItem('pilgrim-theme')).toBeNull();
+  expect(dom.window.localStorage.getItem('pilgrim-appearance')).toBeNull();
   expect(doc.documentElement.dataset.theme).toBe('light');
   media.matches=true;onChange();
   expect(button('theme').getAttribute('aria-pressed')).toBe('true');
@@ -131,4 +151,33 @@ it('toggles just one decorative snow layer and keeps it through navigation',()=>
   toggle().click();
   expect(doc.querySelector('.snowfall')).toBeNull();
   expect(dom.window.localStorage.getItem('pilgrim-snow')).toBe('off');
+});
+
+it('restores unfinished choices for this profile and week, then clears them on sign-out',async()=>{
+  const user={me:{id:'1002',first:'Mary',groups:[],teams:[],registrations:[]},team:'Hospitality',
+    earned:[],requests:[],responses:{},solved:[],quest:{name:'Group',count:0,joined:false,period:'week'}};
+  dom.window.fetch=vi.fn().mockResolvedValue({ok:true,json:async()=>user});
+  dom.window.scrollTo=vi.fn();
+  const storage=dom.window.sessionStorage;
+  storage.setItem('pilgrim-drafts',JSON.stringify({person:'1002',thought:'A draft',topic:2,
+    team:'Production',period:'week',welcome:1}));
+  boot();
+  await vi.waitFor(()=>expect(button('page-7')).toBeTruthy());
+  button('page-8').click();
+  await vi.waitFor(()=>expect(doc.querySelector<HTMLTextAreaElement>('#scribe-thought')?.value).toBe('A draft'));
+  expect(button('themechoice-2').getAttribute('aria-pressed')).toBe('true');
+  button('page-1').click();
+  await vi.waitFor(()=>expect(button('badge-8')).toBeTruthy());
+  button('badge-8').click();
+  await vi.waitFor(()=>expect(doc.querySelector<HTMLSelectElement>('[data-team]')?.value).toBe('Production'));
+  button('page-2').click();
+  await vi.waitFor(()=>expect(doc.querySelector<HTMLInputElement>('[name=welcome]:checked')?.value).toBe('1'));
+  user.quest.period='next week';
+  button('page-2').click();
+  await vi.waitFor(()=>expect(button('join').disabled).toBe(true));
+  expect(doc.querySelector('[name=welcome]:checked')).toBeNull();
+  button('page-7').click();
+  await vi.waitFor(()=>expect(button('logout')).toBeTruthy());
+  button('logout').click();
+  await vi.waitFor(()=>expect(storage.getItem('pilgrim-drafts')).toBeNull());
 });

@@ -148,7 +148,7 @@ function quest(){
  return `<div class="screen"><div class="split"><div><div class="tiny warm">${safe(questData.name)}</div><div class="title">Make room at the table</div><div class="desc">This week, let’s offer eight small acts of welcome together. Light one lantern per person. Only the group total is shared.</div><div class="topic">${count>=8?'Goal reached · '+count+' welcomes':count+' of 8 lanterns lit'}</div></div>
  <div class="quest art"><svg viewBox="0 0 300 205" role="img" aria-label="${count} glowing paper lanterns"><rect width="300" height="205" rx="12" fill="var(--sky,#ffd997)"/><circle cx="150" cy="131" r="67" fill="var(--moon,#ffeeb7)"/><path fill="var(--hills,#7b9e72)" d="M0 141 72 97 166 163 244 99 300 143V205H0Z"/><path fill="#195345" d="M0 142Q40 121 117 165T300 125V205H0Z"/><path fill="none" d="M-4 5Q150 99 304 5" stroke="var(--cord,#284e3f)" stroke-width="3"/>
  ${Array.from({length:8},(_,i)=>{const x=23+i*36,y=52-45*((x-150)/150)**2;return `<g class="${i<count?'lit':'unlit'}" transform="translate(${x} ${y})"><path d="M0 0v15" stroke="var(--cord,#284e3f)" stroke-width="2"/><rect x="-13" y="10" width="26" height="35" rx="12" fill="${i<count?'#ed6036':'#af9771'}"/><ellipse cy="27" rx="8" ry="16" fill="${i<count?'#ffbb50':'#c6af84'}"/><ellipse cy="27" rx="4" ry="12" fill="${i<count?'#fff9bb':'#ceb68c'}"/><path d="M-7 11H7m-14 33H7" stroke="#22463f" stroke-width="4"/></g>`}).join('')}<path d="M80 150h140l27 26H53Z" fill="#d88a4e"/><path d="M53 176h194v7H53Zm12 7h10v22H65Zm160 0h10v22h-10Z" fill="#713e2b"/>${[96,150,204].map(x=>`<ellipse cx="${x}" cy="165" rx="15" ry="6" fill="#fff6d4"/><path d="M${x-4} 142h9v13h-9Z" fill="#fff5d6"/><path d="M${x} 142q-7-4 1-12 6 9-1 12" fill="#f26b31"/>`).join('')}</svg></div></div></div>
- <div class="panel">${invitation()}${s.joined?`<div class="topic">${count>=8?"Every lantern is lit!":"Your lantern is glowing."}</div><div class="desc">${count>=8?"Your group reached its goal.":"Your group is one step closer."} At your next gathering, share what it felt like to welcome someone.</div><div class="actions">${button('join','Undo my contribution')}</div>`:`<div class="tiny">How did you welcome someone?</div>${options.map((o,i)=>`<label class="opt"><input type="radio" name="welcome" value="${i}" ${s.quest===i?'checked':''}>${o}</label>`).join('')}<div class="actions">${button('join','Light my lantern','action',s.quest<0?'disabled style="opacity:.5"':'')}</div><div class="note">Your group sees the total only.</div>`}</div>`
+ <div class="panel">${invitation()}${s.joined?`<div class="topic">${count>=8?"Every lantern is lit!":"Your lantern is glowing."}</div>${options[s.quest]?'<p>Your act of welcome · '+options[s.quest]+'</p>':''}<div class="desc">${count>=8?"Your group reached its goal.":"Your group is one step closer."} At your next gathering, share what it felt like to welcome someone.</div><div class="actions">${button('join','Undo my contribution')}</div>`:`<div class="tiny">How did you welcome someone?</div>${options.map((o,i)=>`<label class="opt"><input type="radio" name="welcome" value="${i}" ${s.quest===i?'checked':''}>${o}</label>`).join('')}<div class="actions">${button('join','Light my lantern','action',s.quest<0?'disabled style="opacity:.5"':'')}</div><div class="note">Your group sees the total only.</div>`}</div>`
 }
 function chime(){
  try{ctx=ctx||new AudioContext();ctx.resume();[523,659,784,1046].forEach((f,i)=>{const t=ctx.currentTime+.1*i,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.08,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.62)})}catch{}
@@ -163,9 +163,29 @@ const verses=[
 ];
 const dialog=document.getElementById('login'),search=document.getElementById('search'),results=document.getElementById('results');
 let letter=null, selectedTheme=-1;
+// Private drafts are scoped to this tab, never shared through the practice directory.
+const draftsKey='pilgrim-drafts';
+let drafts={};
+function saveDrafts(){
+ try{sessionStorage.setItem(draftsKey,JSON.stringify({...drafts,person:me.id}))}catch{}
+}
+function clearDrafts(){
+ drafts={};
+ try{sessionStorage.removeItem(draftsKey)}catch{}
+}
+function loadDrafts(){
+ try{
+   const stored=JSON.parse(sessionStorage.getItem(draftsKey));
+   if(stored&&stored.person===me.id){drafts=stored;return}
+ }catch{}
+ clearDrafts();
+}
+function soundEnabled(){
+ try{return localStorage.getItem('pilgrim-sound')==='on'}catch{return false}
+}
 let me=null,questData=null,careData=null,ctx,award=-1,searchTimer,notifyTimer,busy=false,openingStop=null;
 let filter='',status='All',selected='',verseIndex=0,hint='',pendingPage=null;
-const blank=()=>({page:0,focus:0,album:0,quest:-1,sound:false,team:'Hospitality',earned:[],requests:[],responses:{},solved:[],joined:false});
+const blank=()=>({page:0,focus:0,album:0,quest:-1,sound:soundEnabled(),team:'Hospitality',earned:[],requests:[],responses:{},solved:[],joined:false});
 let s=blank();
 function notify(msg){
  const n=document.getElementById('notice');n.hidden=false;n.textContent=msg;
@@ -181,13 +201,21 @@ async function api(path,body){
  return json;
 }
 function reset(){
+ clearDrafts();
  letter=null;selectedTheme=-1;
  me=questData=careData=null;s=blank();award=-1;verseIndex=0;hint='';filter=selected='';status='All';pendingPage=null;
 }
 function sync(data,enter=false){
+ if(me&&me.id!==data.me.id)reset();
  me=data.me;questData=data.quest;
+ if(enter)loadDrafts();
  for(const k of ['earned','team','requests','responses','solved'])s[k]=data[k];
  s.joined=questData.joined;
+ if(s.earned.includes(8))delete drafts.team;
+ else if([...(me.teams||[]),...teams].includes(drafts.team))s.team=drafts.team;
+ if(s.joined||drafts.period!==questData.period)delete drafts.welcome;
+ s.quest=questData.choice??drafts.welcome??-1;
+ saveDrafts();
  if(enter){s.focus=s.album=Math.max(0,next());verseIndex=Math.max(0,verses.findIndex((_,i)=>!s.solved.includes(i)))}
 }
 async function lookup(){
@@ -227,12 +255,13 @@ function scribe(){
   <div class="scribe-form">
    <label for="scribe-thought">Describe your week <span class="small">(optional)</span></label>
    <textarea id="scribe-thought" maxlength="240" autocomplete="off" spellcheck="false" placeholder="I’m new here and I’d like to make friends."></textarea>
-   <p class="note">Your words stay on this device. A small local model suggests a theme as you type.</p>
+   <p class="note">Your draft stays in this tab until you open the scroll or sign out. Theme suggestions run on this device.</p>
    <fieldset><legend>Choose a theme</legend>
     <div class="themes">${scribeTopics.names.map((name,i)=>button('themechoice-'+i,name,'alt',pressed(false))).join('')}</div>
    </fieldset>
    <div id="suggestion" class="note" role="status">Choose any theme to begin.</div>
    ${button('unseal','Open my scroll '+icon('arrow'),'action','disabled')}
+   ${drafts.lastLetter?.next===n?button('reopen','Reopen my last scroll','text-link'):''}
    <p class="note disclosure">Only your theme, reading and suggested course go to OpenRouter for Nemotron to write your letter. If AI is unavailable, you’ll get a prepared reflection.</p>
   </div></section>`;
  const l=letter;
@@ -255,6 +284,9 @@ function scribe(){
 }
 function chooseTheme(i,suggested){
  selectedTheme=i;
+ drafts.topic=i;
+ drafts.thought=shell.querySelector('#scribe-thought').value;
+ saveDrafts();
  shell.querySelectorAll('.themes button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  shell.querySelector('[data-act="unseal"]').disabled=i<0;
  shell.querySelector('#suggestion').textContent=i<0?'Choose any theme to begin.':
@@ -271,6 +303,8 @@ async function openScroll(trigger){
    // Navigation remains available during generation. Never reopen a departed screen.
    if(!trigger.isConnected)return;
    letter=result;
+   drafts.lastLetter=result;
+   delete drafts.thought;delete drafts.topic;saveDrafts();
    render();
    shell.querySelector('.letter').focus({preventScroll:true});
    window.scrollTo(0,0);
@@ -353,8 +387,12 @@ function render(){
  <div class="row foot"><span class="trail-legend">Practice data · ${lead?'Edmonton':'Symbolic route'}</span>
  <label class="appearance">Theme<select id="theme-choice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
  ${button('login',me?'Switch profile':'Practice sign-in','text-link')}</div>`;
- shell.querySelector('#theme-choice').value=pathwayTheme.preference;
+ pathwayTheme.syncControls();
  snowfall.sync(shell.querySelector('[data-snow]'));
+ if(s.page===8&&!letter){
+   if(typeof drafts.thought==='string')shell.querySelector('#scribe-thought').value=drafts.thought;
+   if(Number.isInteger(drafts.topic)&&scribeTopics.names[drafts.topic])chooseTheme(drafts.topic,false);
+ }
 }
 async function changePage(i){
  if(!me && i!==0){openLogin(i);return}
@@ -378,6 +416,7 @@ async function act(key,i){
  }else if(key==='logout'){await api('logout',{});reset()}
  else if(key==='audio'){
    s.sound=!s.sound;if(s.sound)chime();
+   try{localStorage.setItem('pilgrim-sound',s.sound?'on':'off')}catch{}
    const toggle=shell.querySelector('[data-act="audio"]');
    toggle.innerHTML=icon(s.sound?'sound':'muted',18);
    toggle.setAttribute('aria-pressed',String(s.sound));return;
@@ -385,6 +424,7 @@ async function act(key,i){
  else if(key==='page'){await changePage(i)}
  else if(key==='pick'){s.focus=s.album=i;s.page=0}
  else if(!me && key!=='invitecopy'){openLogin();return}
+ else if(key==='reopen'&&drafts.lastLetter?.next===next()){letter=drafts.lastLetter}
  else if(key==='rewrite'){letter=null;selectedTheme=-1}
  else if(key==='badge')s.album=i;
  else if(key==='verse'){verseIndex=i;hint=''}
@@ -407,13 +447,14 @@ async function act(key,i){
  }else if(['join','ask','mark'].includes(key)){
    const kind={join:'lantern',ask:'help',mark:'badge'}[key];
    const on=key==='join'?!s.joined:key==='ask'?!s.requests.includes(i):!earned(i);
-   sync(await api('action',{kind,index:i,on,team:s.team}));
+   sync(await api('action',key==='join'?{kind,on,choice:s.quest}:{kind,index:i,on,team:s.team}));
    if(on&&key==='join')award='light';
    if(on&&key==='mark'){award=i;notify(i<6?landmarks[i][0]+' sealed!':'Badge collected!')}
    if(on&&key==='ask')notify('Your practice leader can now see this request.');
    if(on&&s.sound&&key!=='ask')chime();
  }
  render();
+ if(key==='reopen'){shell.querySelector('.letter').focus({preventScroll:true});window.scrollTo(0,0)}
  if(key==='rewrite'){shell.querySelector('#scribe-thought').focus({preventScroll:true});window.scrollTo(0,0)}
  if(award!==-1 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
    const anchor=shell.querySelector('.imprint .seal,.award,.award-copy,.quest');
@@ -463,7 +504,11 @@ shell.addEventListener('keydown',e=>{
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled||busy)return;document.getElementById('notice').hidden=true;
  if(b.classList.contains('route-step')){browse(s.focus+(b.dataset.act==='route-next'?1:-1),b);return}
- if(b.dataset.act==='theme'){pathwayTheme.toggle();return}
+ if(b.dataset.act==='theme'){
+   const trial=pathwayTheme.toggle();
+   notify(trial?'Temporary theme until reload. Save a preference in the footer.':'Preferred theme restored.');
+   return;
+ }
  const [key,v]=b.dataset.act.split('-');
  if(key==='themechoice'){chooseTheme(Number(v),false);return}
  if(key==='unseal'){await openScroll(b);return}
@@ -483,9 +528,9 @@ shell.addEventListener('input',e=>{
 shell.addEventListener('change',e=>{
  if(e.target.id==='theme-choice')pathwayTheme.select(e.target.value);
  if(e.target.id==='status'){status=e.target.value;selected='';shell.querySelector('.care-grid').innerHTML=careRows()}
- if(e.target.name==='welcome'){s.quest=Number(e.target.value);const btn=shell.querySelector('[data-act="join"]');btn.disabled=false;btn.style.opacity=1}
- if(e.target.hasAttribute('data-team'))s.team=e.target.value;
+ if(e.target.name==='welcome'){s.quest=Number(e.target.value);drafts.welcome=s.quest;drafts.period=questData.period;saveDrafts();const btn=shell.querySelector('[data-act="join"]');btn.disabled=false;btn.style.opacity=1}
+ if(e.target.hasAttribute('data-team')){s.team=drafts.team=e.target.value;saveDrafts()}
 });
 render();
-api('me').then(data=>{if(data&&!me){sync(data,true);render()}}).catch(()=>notify('Practice service unavailable. Try signing in again.'));
+api('me').then(data=>{if(data&&!me){sync(data,true);render()}else if(!data&&!me)clearDrafts()}).catch(()=>notify('Practice service unavailable. Try signing in again.'));
 })();

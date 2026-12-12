@@ -1,12 +1,14 @@
 import express from 'express';
 import { createScribe } from './scribe.ts';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { and, eq, isNull, or } from 'drizzle-orm';
-import { care, journal } from './schema.ts';
+import { and, eq, gt, isNull, lte, or } from 'drizzle-orm';
+import { care, journal, sessions } from './schema.ts';
 import type { Db } from './db.ts';
 import { getDirectory, canLead, canSee, careLead, fourWeeks, youthGroup, localDate, type Directory } from './pco.ts';
 
+const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
+const validWelcome=(choice:unknown):choice is number=>typeof choice==='number' && Number.isInteger(choice) && choice>=0 && choice<3;
 type Person = Directory['list'][number];
 const profile = (p:Person)=>({id:p.id,name:p.name,first:p.first,leader:canLead(p),pastor:p.id===careLead});
 const validStep=(i:unknown):i is number=>typeof i==='number' && Number.isInteger(i) && i>=0 && i<6;
@@ -22,11 +24,14 @@ function lantern(p:Person){
 }
 
 async function state(db:Db,p:Person) {
+  const currentLantern=lantern(p);
   const [entries,requests,lights]=await Promise.all([
     db.select().from(journal).where(eq(journal.person,p.id)),
     db.select().from(care).where(eq(care.person,p.id)),
-    db.select({person:journal.person}).from(journal).where(eq(journal.item,lantern(p)))
+    db.select({person:journal.person}).from(journal).where(eq(journal.item,currentLantern))
   ]);
+  const contribution=entries.find(r=>r.item===currentLantern);
+  const choice=Number(contribution?.value);
   const marks=(kind:string)=>entries.filter(r=>r.item.startsWith(kind+':')).map(r=>Number(r.item.split(':')[1]));
   const responses=Object.fromEntries(requests.filter(r=>r.ref.startsWith('help:')).map(r=>[r.ref.split(':')[2],r.status]));
   return {
@@ -34,7 +39,8 @@ async function state(db:Db,p:Person) {
     responses,requests:Object.keys(responses).map(Number),
     earned:marks('badge'),solved:marks('verse'),
     team:entries.find(r=>r.item==='badge:8')?.value||p.teams[0]||'Hospitality',
-    quest:{name:groupFor(p)?.name??'Celebration welcome team',count:lights.length,joined:lights.some(x=>x.person===p.id)}
+    quest:{name:groupFor(p)?.name??'Celebration welcome team',count:lights.length,joined:!!contribution,
+      period:currentLantern,choice:validWelcome(choice)?choice:null}
   };
 }
 
@@ -63,7 +69,6 @@ async function dashboard(db:Db,d:Directory,leader:Person){
 export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory, scribe=createScribe()) {
   const app=express();
   app.disable('x-powered-by');
-  const sessions=new Map<string,{id:string;expires:number}>();
   app.use((_req,res,next)=>{
     res.set('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
     res.set('Referrer-Policy','no-referrer');
@@ -80,7 +85,8 @@ export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory, scrib
     const token=req.headers.cookie?.match(/(?:^|;\s*)pilgrim=([a-f0-9-]+)/)?.[1]??'';
     const body=req.body||{};
     if(!get && req.path==='/logout'){
-      sessions.delete(token);res.clearCookie('pilgrim',{path:'/'});res.json({ok:true});return;
+      if(token)await db.delete(sessions).where(eq(sessions.digest,digest(token)));
+      res.clearCookie('pilgrim',{path:'/'});res.json({ok:true});return;
     }
     const directory=await load();
     if(get && req.path==='/people'){
@@ -94,13 +100,16 @@ export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory, scrib
       const p=directory.byId.get(body.id);
       if(!p||p.child){invalid();return}
       const key=randomUUID(),life=8*3600_000;
-      for(const [k,v] of sessions)if(v.expires<Date.now()||k===token)sessions.delete(k);
-      sessions.set(key,{id:p.id,expires:Date.now()+life});
+      await db.transaction(async tx=>{
+        await tx.delete(sessions).where(or(lte(sessions.expires,new Date()),eq(sessions.digest,digest(token))));
+        await tx.insert(sessions).values({digest:digest(key),person:p.id,expires:new Date(Date.now()+life)});
+      });
       res.cookie('pilgrim',key,{httpOnly:true,sameSite:'lax',path:'/',secure:process.env.NODE_ENV==='production',maxAge:life});
       res.json(await state(db,p));return;
     }
-    const session=sessions.get(token);
-    const p=session && session.expires>Date.now()?directory.byId.get(session.id):null;
+    const [session]=token?await db.select().from(sessions)
+      .where(and(eq(sessions.digest,digest(token)),gt(sessions.expires,new Date()))):[];
+    const p=session?directory.byId.get(session.person):null;
     if(!p || p.child){
       if(get && req.path==='/me'){res.json(null);return}
       err(401,'Choose a practice profile to continue.');return;
@@ -145,8 +154,14 @@ export function createApp(db:Db, load:()=>Promise<Directory>=getDirectory, scrib
           if(![...p.teams,'Hospitality','Guest Experience','Celebration Kids','Production','Another team'].includes(body.team)){invalid();return}
           value=body.team;
         }
-      }else if(kind==='lantern'){item=lantern(p)}
-      else if(kind==='verse' && Number.isInteger(index) && index>=0 && index<3 && on && body.answer===[1,0,2][index]){
+      }else if(kind==='lantern'){
+        item=lantern(p);
+        // Older clients sent only the contribution. Keep those lights counted.
+        if(on && body.choice!==undefined){
+          if(!validWelcome(body.choice)){invalid();return}
+          value=String(body.choice);
+        }
+      }else if(kind==='verse' && Number.isInteger(index) && index>=0 && index<3 && on && body.answer===[1,0,2][index]){
         item='verse:'+index;
       }else{invalid();return}
       if(on)await db.insert(journal).values({person:p.id,item,value}).onConflictDoNothing();

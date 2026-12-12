@@ -1,3 +1,7 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { sessions } from '../src/schema.ts';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createScribe } from '../src/scribe.ts';
@@ -66,7 +70,7 @@ describe('The Pilgrim’s Path',()=>{
    for(let i=0;i<2;i++)await post({kind:'lantern',on:true}).expect(200);
    const other=await signIn('1001');
    expect((await other.get('/api/me')).body).toMatchObject({earned:[],quest:{count:1,joined:false}});
-   expect((await (await signIn('1002')).get('/api/me')).body).toMatchObject({earned:[7],solved:[1],quest:{count:1,joined:true}});
+   expect((await (await signIn('1002')).get('/api/me')).body).toMatchObject({earned:[7],solved:[1],quest:{count:1,joined:true,choice:null}});
    await member.post('/api/logout').set('X-Pathway','practice').send({}).expect(200);
    expect((await member.get('/api/me')).body).toBeNull();
  });
@@ -91,3 +95,49 @@ describe('The Pilgrim’s Path',()=>{
    await lead.post('/api/care').set('X-Pathway','practice').send(task).expect(400);
  });
 });
+
+it('restores sessions, achievements, member choices and leader follow-ups after a cold restart',async()=>{
+  const path=await mkdtemp(join(tmpdir(),'pilgrim-'));
+  async function start(){
+    const storage=await openDb('',path);
+    const service=createApp(storage.db,async()=>directory,createScribe(''));
+    return {...storage,service};
+  }
+  let server=await start();
+  const login=async(id:string)=>{
+    const res=await request(server.service).post('/api/signin').set('X-Pathway','practice').send({id}).expect(200);
+    return res.headers['set-cookie'][0].split(';')[0];
+  };
+  const get=(cookie:string,path='/api/me')=>request(server.service).get(path).set('Cookie',cookie).expect(200);
+  const post=(cookie:string,path:string,body:object)=>request(server.service).post(path)
+    .set('Cookie',cookie).set('X-Pathway','practice').send(body);
+  try{
+    const member=await login('1002'),leader=await login('1001');
+    const save=(fields:object)=>post(member,'/api/action',{on:true,...fields});
+    await save({kind:'badge',index:1}).expect(200);
+    await save({kind:'badge',index:8,team:'Production'}).expect(200);
+    await save({kind:'verse',index:1,answer:0}).expect(200);
+    await save({kind:'lantern',choice:3}).expect(400);
+    await save({kind:'lantern',choice:0}).expect(200);
+    await save({kind:'help',index:1}).expect(200);
+    const task={ref:'help:1002:1',status:'Follow up'};
+    const before=await post(leader,'/api/care',task).expect(200);
+    expect(before.body.requests[0]).toMatchObject({...task,mine:true,due:expect.any(String)});
+
+    await server.close();
+    server=await start();
+    const {body}=await get(member);
+    expect(body.earned.sort()).toEqual([1,8]);
+    expect(body).toMatchObject({me:{id:'1002'},team:'Production',solved:[1],responses:{1:'Follow up'},
+      quest:{count:1,joined:true,choice:0}});
+    expect((await get(leader)).body.quest).toMatchObject({count:1,joined:false,choice:null});
+    expect((await get(leader,'/api/care')).body.requests).toEqual(before.body.requests);
+    await post(member,'/api/logout',{}).expect(200);
+    expect((await get(member)).body).toBeNull();
+    await server.db.update(sessions).set({expires:new Date(0)});
+    expect((await get(leader)).body).toBeNull();
+  }finally{
+    await server.close();
+    await rm(path,{recursive:true,force:true});
+  }
+},30000);
