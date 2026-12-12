@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 · No room at the inn · The Pilgrim’s Path</title>
+  <link rel="icon" href="/art/church.svg">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;display:grid;place-items:center;background:#091424;color:#ffedc7;font:16px/1.5 system-ui;text-align:center;padding:16px}
+    main{width:min(100%,630px);padding:30px 16px 38px;border:1px solid #a98a55;border-radius:20px;background:radial-gradient(ellipse at top,#172d47ed,#0d1b30e6),url(/art/holy-land.jpg) center/cover;box-shadow:0 20px 60px #0006}
+    small{font-weight:700;letter-spacing:.18em;color:#ffce76}
+    .star{font:80px/1 Georgia;color:#ffdc8a;text-shadow:0 0 24px #ffbe49;display:block;margin:12px auto}
+    h1{font:normal clamp(32px,7vw,54px)/1.1 Georgia;margin:12px 0}
+    p{margin:10px auto;max-width:34ch;text-wrap:balance}
+    .doors{display:flex;justify-content:center;gap:4%;margin:24px 0 14px}
+    button{width:24%;max-width:100px;aspect-ratio:4/5;border-radius:60px 60px 4px 4px;border:4px double #e8b669;background:repeating-linear-gradient(90deg,#732e24 0 10%,#913d2d 11% 20%);color:#ffe3ac;font:30px Georgia;cursor:pointer;box-shadow:0 5px 0 #070e19}
+    button:hover,button:focus-visible{box-shadow:0 0 20px #ffad4e}
+    button.open{background:#ffdf94;color:#7a321f;box-shadow:0 0 28px #ffb74587}
+    a{display:inline-block;padding:12px 22px;background:#a81d32;color:white;font-weight:700;border-radius:10px;margin-top:14px;text-decoration:none}
+    :focus-visible{outline:3px solid white;outline-offset:4px}
+    @media(prefers-reduced-motion:no-preference){.star{animation:shine 2s ease-in-out infinite alternate}@keyframes shine{to{transform:scale(1.12);text-shadow:0 0 38px #ffd05d}}}
+  </style>
+</head>
+<body>
+ <main>
+  <small>THE PILGRIM’S PATH · 404</small>
+  <span class="star" aria-hidden="true">✦</span>
+  <h1>No room at the inn</h1>
+  <p>This page has wandered off to Bethlehem. So has one of our sheep.</p>
+  <div class="doors" role="group" aria-label="Knock on a door">
+    <button aria-label="Door one">I</button><button aria-label="Door two">II</button><button aria-label="Door three">III</button>
+  </div>
+  <p role="status">Knock on a door to find the lost sheep.</p>
+  <a href="/">← Back to the map</a>
+ </main>
+ <script src="/inn.js"></script>
+</body>
+</html>

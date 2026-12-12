@@ -27,6 +27,12 @@ describe('The Pilgrim’s Path',()=>{
    await request(app).get('/art/holy-land.jpg').expect(200);
    await request(app).post('/api/action').set('X-Pathway','practice').send({}).expect(401);
  });
+ it('returns the festive inn for missing pages and keeps API errors in JSON',async()=>{
+   await request(app).get('/bethlehem/lost').expect('Content-Type',/html/).expect(404,/No room at the inn/);
+   await request(app).get('/inn.js').expect(200);
+   const member=await signIn('1002');
+   await member.get('/api/missing').expect('Content-Type',/json/).expect(404);
+ });
  it('supports a practice email or name and excludes students from sign-in',async()=>{
    for(const q of ['mary.example@example.com','Mary','1001']){
      const {body}=await request(app).get('/api/people').query({q});expect(body.map((p:any)=>p.id)).toEqual(['1001']);
