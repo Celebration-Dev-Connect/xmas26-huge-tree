@@ -1,0 +1,250 @@
+
+#pilgrim {container-type:inline-size; font: 14px/1.45 "Avenir Next",Avenir,system-ui,sans-serif; --paper:light-dark(#fffdf6,#162e2a);--ink:light-dark(#143e34,#f5f3df);--mut:light-dark(#526a61,#b7cec3);--tint:light-dark(#eeefe4,#24433c);--rule:light-dark(#dfe3d7,#37534a);--ember:light-dark(#ac411e,#ffb68c);--pine:#144d40;--sun:#fa7940;color:var(--ink);text-align:left;letter-spacing:-.015em;}
+#pilgrim *{box-sizing:border-box}
+#pilgrim button,#pilgrim select,#pilgrim textarea{color:inherit;font:inherit;letter-spacing:inherit}
+#pilgrim button{border:0;background:transparent;padding:0;cursor:pointer;font-weight:650;box-shadow:none;min-width:0;height:auto;text-transform:none}
+#pilgrim button:hover{filter:brightness(1.09);text-decoration:underline;text-underline-offset:3px}
+#pilgrim button:focus-visible{outline:3px solid #4499ed;outline-offset:2px;z-index:5}
+#pilgrim .cp-shell{background:var(--paper);border-radius:22px;overflow:hidden;border:1px solid var(--rule)}
+#pilgrim .row,#pilgrim .pair,#pilgrim .action,#pilgrim .ico,#pilgrim .tab{display:flex;align-items:center;gap:9px}
+#pilgrim .row{justify-content:space-between}
+#pilgrim .brand{font-size:21px;font-weight:850;line-height:1.1;letter-spacing:-1px}
+#pilgrim .tiny{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;line-height:1.45}
+#pilgrim .brand .tiny{font-size:8.5px;margin-top:3px}
+#pilgrim .top{padding:17px 22px 11px}
+#pilgrim .toggle{background:var(--tint);padding:4px;border-radius:32px;display:flex}
+#pilgrim .toggle button{border-radius:32px;padding:7px 14px;font-size:12px;line-height:1.3}
+#pilgrim .toggle button[aria-pressed=true],#pilgrim .action{background:var(--pine);color:#fffdf1}
+#pilgrim .ico{justify-content:center;min-height:36px;min-width:34px}
+#pilgrim .tabs{display:flex;gap:25px;padding:0 23px}
+#pilgrim .tab{border-radius:0;color:var(--mut);gap:6px;font-size:13px;line-height:1.4;padding:11px 0 12px;border-bottom:3px solid transparent}
+#pilgrim .tab[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--sun)}
+#pilgrim svg{display:block;flex-shrink:0;overflow:visible}
+#pilgrim .map{position:relative;isolation:isolate;height:clamp(310px,47cqw,440px);overflow:hidden;background:#fce4b1}
+#pilgrim .scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pilgrim .headline{position:absolute;left:4.2%;top:7%;color:#133e35;pointer-events:none}
+#pilgrim .title{font-size:clamp(26px,4.7cqw,42px);letter-spacing:-.055em;line-height:1.08;font-weight:800}
+#pilgrim .headline .tiny{margin-bottom:5px}
+#pilgrim .stop{position:absolute;transform:translate(-50%,-28px);display:flex;align-items:center;flex-direction:column;gap:6px;border-radius:20px;white-space:nowrap;font-size:12px;line-height:1.2;color:#153f35}
+#pilgrim .marker{width:55px;height:55px;position:relative;display:grid;place-items:center;border-radius:50%;background:#fff8de;border:3px solid #fff9de;box-shadow:0 4px 0 #163f39,0 6px 10px #12383142,inset 0 0 0 2px #bdc8ab}
+#pilgrim .done .marker{background:var(--pine);color:#fff8df;box-shadow:0 4px 0 #133b30,0 6px 10px #12383145,inset 0 0 0 2px #5f9377}
+#pilgrim .stop.active{z-index:2}
+#pilgrim .active .marker{background:var(--sun);color:#442b15;box-shadow:0 4px 0 #95411f,0 0 0 6px #fff8d65c,0 8px 15px #12383154,inset 0 0 0 2px #ffab62;transform:scale(1.14)}
+#pilgrim .tick{display:grid;place-items:center;position:absolute;right:-5px;bottom:-4px;background:#d4f196;color:#153f35;border:2px solid #fff9e9;border-radius:50%;width:22px;height:22px}
+#pilgrim .tag{border-radius:7px;padding:4px 7px;background:#fff8dd;box-shadow:0 2px 0 #163f394d;letter-spacing:-.025em;font-weight:750}
+#pilgrim .active .tag{background:#153f35;color:#fff9df;margin-top:3px}
+#pilgrim .pin{position:absolute;top:-19px;border:7px solid transparent;border-top:10px solid #a63b17}
+#pilgrim .detail{display:flex;align-items:center;gap:19px;padding:23px 25px;position:relative}
+#pilgrim .badge{width:108px;flex-shrink:0}
+#pilgrim .badge svg,#pilgrim .art svg{width:100%;height:auto}
+#pilgrim .copy{flex:1;min-width:0}
+#pilgrim .topic{font-size:23px;font-weight:800;letter-spacing:-.045em;line-height:1.14;margin:4px 0 6px}
+#pilgrim .desc{color:var(--mut);font-size:14px;max-width:58ch;line-height:1.45}
+#pilgrim .warm{color:var(--ember)}
+#pilgrim .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+#pilgrim .action,#pilgrim .alt{padding:11px 15px;border-radius:12px;font-size:13px;line-height:1.35;justify-content:center}
+#pilgrim .alt{background:var(--tint)}
+#pilgrim .note{font-size:12px;color:var(--mut);margin-top:9px}
+#pilgrim .foot{padding:12px 22px;border-top:1px solid var(--rule);color:var(--mut);font-size:12px;flex-wrap:wrap;gap:5px}
+#pilgrim .screen{padding:23px;background:linear-gradient(160deg,var(--tint),var(--paper) 44%);border-top:1px solid var(--rule)}
+#pilgrim .screen .title{margin:5px 0 8px}
+#pilgrim .album{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:20px 0 0}
+#pilgrim .stamp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;line-height:1.3;padding:9px 2px;border-radius:15px;position:relative}
+#pilgrim .stamp[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--ink)}
+#pilgrim .stamp .badge{width:82%;max-width:108px;position:relative}
+#pilgrim .stamp .tick{right:2%;bottom:3%}
+#pilgrim .empty svg{filter:grayscale(.85);opacity:.5}
+#pilgrim .panel{border-top:1px solid var(--rule);padding:20px 23px}
+#pilgrim .split{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px}
+#pilgrim .quest{border-radius:17px;background:#ffd997;padding:15px;overflow:hidden}
+#pilgrim .opt{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+#pilgrim input{accent-color:var(--pine);width:19px;height:19px;margin:0}
+#pilgrim .avatar{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:#f7d199;display:grid;place-items:center;color:#49351b;font-size:13px;font-weight:750}
+#pilgrim .person{width:100%;text-align:left;padding:14px 0;border-radius:0;border-bottom:1px solid var(--rule)}
+#pilgrim .person[aria-pressed=true] .avatar{background:var(--pine);color:#fff9df}
+#pilgrim .person .desc{font-weight:450;font-size:13px}
+#pilgrim textarea,#pilgrim select{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px;width:100%;margin-top:6px;display:block}
+#pilgrim textarea{min-height:88px;resize:vertical;line-height:1.45}
+#pilgrim label{display:block;margin-top:12px;font-weight:600;font-size:13px}
+#pilgrim .short{display:none}
+@media(prefers-reduced-motion:no-preference){#pilgrim .award{animation:pilgrim-pop .48s ease-out}@keyframes pilgrim-pop{0%{transform:scale(.72) rotate(-16deg)}60%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1)}}}
+@container (max-width:560px){
+#pilgrim .top{padding:13px 12px 6px}#pilgrim .brand{font-size:18px}#pilgrim .brand .tiny{font-size:7px}#pilgrim .top .pair{gap:5px}#pilgrim .toggle button{padding:8px 10px}
+#pilgrim .tabs{padding:0 13px;gap:0;justify-content:space-between}
+#pilgrim .tab{font-size:12px;gap:4px}
+#pilgrim .map{height:440px}#pilgrim .wide{display:none}#pilgrim .short{display:block}
+#pilgrim .headline{top:5%;left:6%}#pilgrim .stop{font-size:11.5px}
+#pilgrim .detail{padding:19px 15px;gap:10px;align-items:start;display:grid;grid-template-columns:72px 1fr}
+#pilgrim .detail .copy{display:contents}#pilgrim .detail .badge{width:72px}
+#pilgrim .detail .heading{align-self:center}#pilgrim .detail .desc,#pilgrim .detail .actions,#pilgrim .detail .note,#pilgrim .detail label{grid-column:1/-1;margin-top:0}
+#pilgrim .action,#pilgrim .alt{font-size:12px;padding:12px 11px}
+#pilgrim .screen,#pilgrim .panel{padding:18px 15px}#pilgrim .foot{padding:12px 15px;font-size:11px}
+#pilgrim .album{grid-template-columns:repeat(3,1fr);gap:5px}
+#pilgrim .stamp{font-size:11px}
+#pilgrim .split{grid-template-columns:1fr;gap:14px}
+#pilgrim .quest{padding:4px 14%}
+#pilgrim textarea,#pilgrim select{font-size:16px}
+}
+@container (max-width:365px){#pilgrim .tab svg{display:none}#pilgrim .top .brand .tiny{letter-spacing:.08em}#pilgrim .toggle button{padding:8px 7px;font-size:11px}#pilgrim .top .ico{min-width:26px}#pilgrim .top{gap:2px}#pilgrim .tag{padding:4px 5px}}
+#pilgrim{--paper:#fff3d9;--ink:#402513;--mut:#63432a;--tint:#f1ddba;--rule:#d0af78;--pine:#9e1825;--sun:#bc192a;--ember:#921823;color-scheme:light}
+#pilgrim .cp-shell{border-radius:13px;border:1px solid #9e7043;background:radial-gradient(ellipse at center,#fffae6,#f8e7c3);--wide-art:url(/art/holy-land.jpg);--places:url(/art/landmarks.jpg)}
+#pilgrim .top{padding:16px 3.5% 10px}
+#pilgrim .insignia{width:clamp(106px,20cqw,166px);display:block}
+#pilgrim .toggle{background:#e8d5b1}
+#pilgrim .tabs{justify-content:center;gap:clamp(18px,5cqw,60px);padding:0 8px;border-bottom:2px solid var(--pine)}
+#pilgrim .tab{padding:10px 0 9px}
+#pilgrim .tab[aria-pressed=true]{color:var(--pine)}
+#pilgrim .heading-title{font:normal clamp(20px,4cqw,39px)/1.15 Georgia,serif;letter-spacing:-.04em;text-align:center}
+#pilgrim .heading-title small{display:block;font:700 9px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.19em;color:#871826;margin-top:3px}
+#pilgrim .atlas{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;background:center/100% 100% no-repeat var(--wide-art);overflow:hidden;border-bottom:2px solid #714326;--dia:clamp(29px,4.7cqw,49px)}
+#pilgrim .charted{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pilgrim .ancient-stop{display:flex;position:absolute;flex-direction:column;align-items:center;transform:translate(-50%,calc(var(--dia) / -2));white-space:nowrap;line-height:1.1;color:#341806;font-family:Georgia,serif;font-weight:bold;letter-spacing:-.03em;border-radius:6px;z-index:1}
+#pilgrim .engraving{position:absolute;pointer-events:none;background-image:var(--places);background-size:200% 200%;mix-blend-mode:multiply;aspect-ratio:1;transform:translate(-50%,-50%);width:19%;filter:grayscale(.6) contrast(1.05);opacity:.91}
+#pilgrim .ancient-stop:before{content:"";width:16cqw;height:7cqw;bottom:100%;position:absolute}
+#pilgrim .ribbon{display:flex;flex-direction:column;align-items:center;position:relative;padding:2px 5px 3px;margin-top:3px;font-size:clamp(16px,2.9cqw,30px);text-shadow:0 0 3px #ffe9b0,1px 1px 1px #ffecbd}
+#pilgrim .ribbon:before{content:"";position:absolute;inset:0 -5%;background:radial-gradient(ellipse closest-side,#ffdea0 43%,#ffde9abf 78%,transparent);transform:scale(1.22,1.42);z-index:-1}
+#pilgrim .ribbon em{font:italic 500 clamp(13px,2.25cqw,21px)/1.15 Georgia,serif;margin-top:2px;letter-spacing:0}
+#pilgrim .seal{display:grid;place-items:center;position:relative;width:var(--dia);height:var(--dia);font:bold calc(var(--dia)*.43)/1 Georgia,serif;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffe6a9 20%,#d8a453 72%,#8a481c);border:1.5px solid #482410;box-shadow:inset 0 0 0 2px #f6d896,inset 0 0 0 3px #805129,1px 2px 3px #4f240980;color:#3f1f0d;text-shadow:0 1px #ffe1a7;transition:transform .18s}
+#pilgrim .ancient-stop:hover .seal{transform:scale(1.12)}
+#pilgrim .ancient-stop:hover{text-decoration:none;filter:none}
+#pilgrim .ancient-stop:hover .ribbon{text-decoration:underline;text-underline-offset:2px}
+#pilgrim .sealed .seal,#pilgrim .current .seal{border-radius:56% 46% 56% 46% / 49% 55% 46% 54%;background:radial-gradient(ellipse at 33% 20%,#dd4040,#971321 56%,#660a15 78%,#be2c32);border-color:#80171b;box-shadow:inset 1px 1px 1px #fa878073,inset 0 0 0 3px #881820,inset 0 0 0 4px #f7a56894,1px 2px 1px #590b0e,2px 4px 5px #48150e7a;color:#ffdf92;text-shadow:0 -1px 2px #4c080a}
+#pilgrim .sealed .seal{font-family:system-ui;font-size:calc(var(--dia)*.56)}
+#pilgrim .current{z-index:2}
+#pilgrim .current .seal{transform:scale(1.16);outline:1px solid #8b171c;outline-offset:3px}
+#pilgrim .current .ribbon{background:linear-gradient(90deg,#691019,#961825 19%,#961825 81%,#691019);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);color:#fff0c5;padding:5px 15px 6px;margin-top:7px;text-shadow:0 1px 1px #5c0f0d}
+#pilgrim .current .ribbon:before{display:none}
+#pilgrim .current .ribbon em{color:#ffe3a5}
+#pilgrim .journey{position:relative;padding:20px 4% 18px;background:linear-gradient(100deg,#fae8c4,#fff5dd 50%,#f7e4c0)}
+#pilgrim .journey .topic{font:normal clamp(25px,4.5cqw,42px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:6px 0}
+#pilgrim .journey .topic i{font-size:.69em;color:#821923}
+#pilgrim .journey .topic i:before{content:"·  "}
+#pilgrim .relics{grid-template-columns:repeat(6,1fr)}
+#pilgrim .relics .stamp em{display:block;font:italic 13px Georgia,serif;margin-top:3px}
+#pilgrim .relics .stamp{justify-content:flex-start}
+#pilgrim .roundel{display:grid;place-items:end center;aspect-ratio:1;border:4px double #814321;border-radius:50%;background:var(--places) #efd396;background-size:200% 200%;background-blend-mode:multiply;box-shadow:0 2px 3px #45291e43}
+#pilgrim .roundel span{display:block;color:#ffe8b3;background:#742424;border:1px solid #dab576;border-radius:50%;font:600 12px/20px Georgia,serif;width:22px;margin-bottom:-4px}
+#pilgrim .place-0,#pilgrim .place-5{background-image:var(--wide-art);background-blend-mode:normal;background-size:440% auto}
+#pilgrim .place-0{background-position:87% 73%}
+#pilgrim .place-5{background-position:6% 0}
+#pilgrim .place-2{background-position:100% 0}
+#pilgrim .place-3{background-position:0 100%}
+#pilgrim .place-4{background-position:100% 100%}
+#pilgrim .empty .roundel{filter:sepia(1)}
+@container(max-width:680px){#pilgrim .relics{grid-template-columns:repeat(3,1fr)}#pilgrim .heading-title small{letter-spacing:.09em}}
+#pilgrim .journey .desc{max-width:none;color:#49311e}
+#pilgrim .journey .reading{font:italic 16px/1.4 Georgia,serif;margin:5px 0 9px;color:#573317}
+#pilgrim .reading a{color:#891b1b;text-underline-offset:3px;white-space:nowrap}
+#pilgrim .journey .actions{gap:10px}
+#pilgrim .journey .action,#pilgrim .journey .alt{border-radius:6px;min-height:44px}
+#pilgrim .journey .alt{border:1px solid #bc9560}
+#pilgrim .foot{background:#f3dfb8}
+#pilgrim .tick{background:#932121;border-color:#f8dfac;color:#ffeac2}
+#pilgrim .badge svg{filter:sepia(.58)}
+#pilgrim .empty svg{filter:sepia(1);opacity:.5}
+#pilgrim .empty{opacity:.8}
+#pilgrim .atlas .short{display:none}
+#pilgrim .atlas .wide{display:block}
+@container(max-width:560px){
+ #pilgrim .top{padding:12px 3% 6px;flex-wrap:wrap}
+ #pilgrim .heading-title{order:3;width:100%;font-size:26px;border-top:1px solid #cda878;padding-top:9px}
+ #pilgrim .heading-title small{font-size:9px}
+ #pilgrim .insignia{width:114px}
+ #pilgrim .tabs{gap:4cqw;justify-content:space-evenly}
+ #pilgrim .atlas{aspect-ratio:2/3;background-image:url(/art/holy-land-portrait.jpg);--dia:clamp(26px,7.7cqw,40px)}
+ #pilgrim .atlas .short{display:block}
+ #pilgrim .atlas .wide{display:none}
+ #pilgrim .engraving{width:29%}
+ #pilgrim .ribbon{font-size:clamp(14px,4.8cqw,24px)}
+ #pilgrim .ribbon em{font-size:clamp(12px,3.8cqw,18px)}
+ #pilgrim .current .ribbon{padding:4px 10px 5px}
+ #pilgrim .journey .reading{font-size:15px}
+ #pilgrim .journey .topic i{display:block;margin-top:3px}
+ #pilgrim .journey .topic i:before{content:""}
+ #pilgrim .ancient-stop:before{height:12cqw;width:24cqw}
+ #pilgrim .journey .actions{gap:6px}
+ #pilgrim .journey{padding:16px}
+}
+@media(prefers-reduced-motion:no-preference){#pilgrim .imprint .seal{animation:pilgrim-pop .48s ease-out}}
+
+html{background:#302018;min-height:100%;background-image:radial-gradient(ellipse at 50% 5%,#87563377,transparent 75%),repeating-linear-gradient(96deg,#0000,#ffffff04 2px,#0000 3px)}
+body{margin:0;padding:clamp(10px,2.6vw,34px) 12px}
+#pilgrim{max-width:810px;margin:auto;position:relative}
+#pilgrim .cp-shell{box-shadow:0 12px 45px #1006006b}
+#pilgrim .heading-title small{font-size:10px;letter-spacing:.09em}
+#pilgrim .topic,#pilgrim h2,#pilgrim .title{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.035em}
+#pilgrim .screen .title{font-size:clamp(26px,4.6cqw,37px)}
+#pilgrim .action,#pilgrim .alt{border-radius:8px;min-height:42px}
+#pilgrim .top .account{background:var(--pine);color:#fff5de;padding:9px 14px;border-radius:24px;font-size:13px;max-width:155px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pilgrim .top .ico{min-width:34px;min-height:40px}
+#pilgrim .tabs{gap:clamp(11px,3.4cqw,32px);justify-content:center}
+#pilgrim .tab{min-height:44px}
+#pilgrim .foot button,#pilgrim .text-link{text-decoration:underline;text-underline-offset:3px;color:var(--pine);min-height:32px}
+#pilgrim .foot{font-weight:500;padding:7px 18px}
+#pilgrim dialog{position:fixed;width:min(92%,460px);margin:auto;border:1px solid #bc9962;padding:21px;background:#fff6e1;border-radius:17px;color:var(--ink);max-height:85dvh;box-shadow:0 14px 70px #25170654}
+#pilgrim dialog::backdrop{background:#231507b8}
+#pilgrim dialog h2{font-size:30px;margin:12px 0 0}
+#pilgrim dialog p{margin:5px 0}
+#pilgrim input[type=search]{display:block;width:100%;margin:7px 0 8px;font:inherit;font-size:16px;color:var(--ink);height:44px;border-radius:8px;background:#fffdf7;border:1px solid #b89869;padding:10px 12px}
+#pilgrim #results{max-height:40dvh;overflow:auto;padding:4px}
+#pilgrim .small{font:500 12px/1.4 system-ui,sans-serif;color:var(--mut)}
+#pilgrim .person span{min-width:0}
+#pilgrim .person .avatar{min-width:38px}
+#pilgrim .person[aria-pressed=true]{color:#96152b}
+#pilgrim .status{display:inline-block;padding:4px 8px;font-size:11px;font-weight:650;background:#f1dfbd;border-radius:12px;white-space:nowrap}
+#pilgrim .summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:15px 0}
+#pilgrim .summary b{background:var(--pine);color:var(--paper);border-radius:20px;font-size:11px;padding:6px 11px}
+#pilgrim .space{margin:14px 0}
+#pilgrim #notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#372217;color:#fff1d4;border:1px solid #dcb977;z-index:9;border-radius:12px;box-shadow:0 5px 20px #0004;max-width:94%;width:max-content;padding:13px 18px;text-align:center}
+#pilgrim .verse{background:linear-gradient(#ffd98430,#ffd48830),url('/art/holy-land.jpg') center/210% auto;padding:34px 6%;text-align:center;box-shadow:inset 0 0 44px #8c4b2277}
+#pilgrim .verse h2{font-size:clamp(24px,4.9cqw,40px);margin:20px auto;line-height:1.27;max-width:28ch;text-wrap:balance}
+#pilgrim .verse .actions{justify-content:center}
+#pilgrim .verse .alt{font:italic 20px Georgia,serif;border:1px solid #985823;box-shadow:0 2px 3px #8f5d3f;background:#fff0bf;min-width:25%}
+#pilgrim .verse .panel{border:0;padding:15px 0;min-height:60px}
+#pilgrim .verse .desc{margin:auto;color:var(--ink)}
+#pilgrim .award-copy{font:italic 20px Georgia,serif;color:#802014}
+#pilgrim .note{line-height:1.5}
+#pilgrim button:disabled{opacity:.55;cursor:default}
+#pilgrim .care-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:12px}
+#pilgrim .care-detail{padding:16px;background:#fff6df;border:1px solid var(--rule);border-radius:12px;align-self:start}
+#pilgrim .care-detail .actions{gap:6px}
+#pilgrim .care-detail textarea{min-height:130px;margin-top:8px;background:#fffdf3}
+#pilgrim .care-detail button{padding:9px 11px}
+#pilgrim .person .desc{font-size:12px;display:block}
+#pilgrim .person{min-height:58px;overflow-wrap:anywhere}
+#pilgrim .care-tools{display:flex;align-items:center;gap:10px}
+#pilgrim .care-tools select{width:auto;max-width:47%;height:44px;margin:0}
+#pilgrim .care-tools input[type=search]{margin:0}
+#pilgrim .care-tools .ico{margin-left:auto}
+#pilgrim .choice{margin-top:14px}
+#pilgrim .nudge{padding:10px 17px;text-align:center;background:#ffe7b3;border-block:1px solid #d4b276;font-size:13px}
+#pilgrim .relics .stamp{font-size:12px}
+#pilgrim .quest-pick{display:flex;align-items:center;gap:9px;margin:14px 0 0}
+#pilgrim .quest-pick input{width:20px;height:20px;flex-shrink:0}
+#pilgrim .care-list{max-height:535px;overflow:auto;padding:0 4px}
+#pilgrim .profile-list{border-top:1px solid var(--rule);padding-top:14px;margin-top:15px}
+#pilgrim .profile-list b{display:block;margin-bottom:6px}
+#pilgrim .trail-legend{font-size:11px;letter-spacing:.01em}
+@container(max-width:660px){
+ #pilgrim .care-grid{display:flex;flex-direction:column;gap:14px}
+ #pilgrim .care-detail{width:100%;order:-1}
+ #pilgrim .care-list{max-height:none}
+ #pilgrim .tab svg{display:none}
+ #pilgrim .tabs{justify-content:space-evenly;gap:5px}
+ #pilgrim .tab{font-size:12px}
+ #pilgrim .care-tools{flex-wrap:wrap}
+ #pilgrim .care-tools input[type=search]{flex:1;min-width:120px}
+ #pilgrim .foot{padding-inline:12px}
+}
+@container(max-width:390px){
+ #pilgrim .tab{font-size:11.5px}
+ #pilgrim .top .account{max-width:114px}
+ #pilgrim .action,#pilgrim .alt{min-height:44px}
+}
+@media(max-width:480px){body{padding:0}#pilgrim .cp-shell{border:0;border-radius:0;min-height:100dvh}}
+
+
+.spark{pointer-events:none;position:fixed;z-index:8;font:24px Georgia;color:#ffdd72;text-shadow:0 1px 3px #823210}
+#pilgrim #notice{pointer-events:none}
+#pilgrim .role-tab{color:var(--pine)}
+#pilgrim .member .tab{flex-shrink:0}

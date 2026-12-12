@@ -1,12 +1,15 @@
-// Your tables. Add columns or new tables here, then add a matching CREATE TABLE in db.ts.
+import { pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+export const journal = pgTable('journal', {
+  person: text().notNull(),
+  item: text().notNull(),
+  value: text().notNull()
+}, t=>[primaryKey({columns:[t.person,t.item]})]);
 
-export const entries = pgTable("entries", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  message: text("message").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+export const care = pgTable('care', {
+  ref: text().primaryKey(),
+  person: text().notNull(),
+  owner: text(),
+  due: text(),
+  status: text().notNull()
 });
-
-export type Entry = typeof entries.$inferSelect;

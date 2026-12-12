@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <title>The Pilgrim’s Path · Celebration Church</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Follow six places in Scripture, collect seals and find your next step at Celebration. A Dev Connect practice experience.">
+  <link rel="stylesheet" href="/path.css">
+  <link rel="icon" href="/art/church.svg">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main id="pilgrim"><div class="cp-shell"><div class="panel">Unrolling the map…</div></div>
+    <dialog id="login" aria-labelledby="signin-title">
+      <div class="row"><span class="tiny warm">Practice Planning Center</span><button data-act="close" class="alt">Close</button></div>
+      <h2 id="signin-title">Choose a traveller</h2>
+      <p class="desc">Simulated sign-in with fictional profiles. Anyone can revisit these demo profiles. Please use invented names only.</p>
+      <label>Find a practice profile<input type="search" placeholder="Name, practice email or ID" autocomplete="off" id="search"></label>
+      <div id="results" aria-live="polite"></div>
+    </dialog>
+    <div role="status" id="notice" hidden></div>
+  </main>
+</body>
+</html>

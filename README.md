@@ -1,75 +1,28 @@
-# Our project
+# The Pilgrim’s Path
 
-## Our pitch
+**Huge Tree · Celebration Dev Connect Christmas Hackathon**
 
-_Paste your team's one-page pitch here (copy it from the pitch you picked), then commit and push.
-That earns **Glad Tidings**._
+Someone curious about Alpha may want a person to meet them after church. Someone else may have stopped showing up and would appreciate a call. Our map gives members a way to ask, and gives leaders a way to follow through.
 
----
+## One-minute demo
 
-## Your app in one minute
+1. Open the map, choose **Sign in** and pick **Mary Example** (1001). Mary is the fictional care coordinator. Try any other adult profile to experience a different journey.
+2. Open Caesarea Philippi and choose **Ask my leader**. Switch to **Leader → Requests**. Claim the request and set a seven-day follow-up. See the update under your name in the member profile.
+3. Return to **Member**, choose Alpha and mark it complete to collect a wax seal. Turn on sound to hear it. Revisit the story through **Badges**.
+4. Try the **Scroll** word challenge to unlock Scroll Keeper, or light a lantern for your group's weekly welcome challenge.
+5. Explore **4-week review** and **RIZN**. Check the record before reaching out. A draft can be copied but no SMS is sent.
 
-This is a small working website: a page with a guestbook that saves messages to a database.
-You'll change it into your project, one small step at a time. It's written in TypeScript
-(JavaScript with labels on the data) using **Express**, a popular tool for building web servers.
+## How the demo works
 
-| File | What it does | Change it when you want to… |
-|---|---|---|
-| `src/theme.ts` | Every word on the starter page | Change the title, greeting, or text |
-| `src/app.ts` | The pages and the addresses your app answers (`/`, `/entries`, `/api/…`) | Change the page layout, or add a new page |
-| `src/entries.ts` | Saving and reading guestbook messages | Change what gets saved or how it's listed |
-| `src/schema.ts` and `src/db.ts` | The database tables | Save a new kind of thing |
-| `tests/` | Small checks that run before every deploy | Make sure something keeps working |
-| `Dockerfile` | How the Launchpad packages your app to put it online | Usually never |
+- The six locations are symbolic. The stories connect Joshua 3, Matthew 16, Joshua 6, John 11 and Acts 11 and 2 with Celebration's pathway. The Isaiah puzzle uses excerpts of Isaiah 58:7–9 (KJV).
+- [Practice Planning Center](PCO.md) supplies fictional adult profiles, groups, registrations, serving teams, plans and check-ins. The server reads a cached five-minute snapshot using the practice bearer token on loopback. The mock has no OAuth endpoints. Sign-in selects a practice identity for an eight-hour, in-memory session. Restarting the app requires signing in again.
+- Anyone can choose an invented adult profile. This is a public demo. Never enter real names or connect real accounts. Badges and answers stay out of the leader dashboard. Progress and tasks are saved per practice profile in Postgres. Member requests can be withdrawn.
+- Adult group leaders see their own group members. The fictional care coordinator sees all queues including RIZN. Group attendance, confirmed past serving plans and check-ins count as activity. Membership and registration alone do not count. RIZN uses its youth roster and the current Edmonton calendar month. The data includes fictional December check-ins and attendance added for the hackathon. Missing records warrant human review.
+- Seven-day follow-ups are due dates in the queue, with no outgoing notifications. Inactivity reviews are monthly snapshots of people who currently meet the criteria. The lantern challenge uses the first non-youth group or the welcome team and counts each profile once per week. Its contributions store no activity description.
+- Artwork includes AI-generated illustrations and Celebration’s logo for the hackathon concept.
 
-**Words you'll see:** a *route* is an address your app answers, like `/` (the home page) or
-`/api/entries`. A *database table* is like a spreadsheet tab: columns, and one row per thing saved.
+## Run and deploy
 
-## Your first change (about 5 minutes)
+Use Node 24. From this folder run `npm ci`, then in separate terminals run `npx -y github:Celebration-Dev-Connect/pco-practice-api` and `./launchpad dev`. Open http://localhost:8080. Local data is kept in the ignored .data folder. See [QUICKSTART.md](QUICKSTART.md) and [AGENTS.md](AGENTS.md).
 
-1. Run `./launchpad dev` and open <http://localhost:8080>. You'll see the starter page.
-2. Open `src/theme.ts`, change `greeting` to anything you like, and save the file.
-3. Refresh the browser. Your words are there (the app restarts on its own when you save).
-4. Save it to GitHub, so your team and the Launchpad can see it:
-
-   ```sh
-   git add -A
-   git commit -m "feat: our own greeting"
-   git push
-   ```
-
-5. Put it online: `./launchpad deploy` (or **Actions → Deploy → Run workflow** on GitHub). About
-   4–5 minutes later you get a link. Open it on your phone and show a host! 🎉
-
-## Next steps, in small bites
-
-- **Add a field to the form** (e.g. "favourite carol"): add an `<input name="carol">` in
-  `src/app.ts`, a `carol` column in `src/schema.ts`, and the same column in the
-  `CREATE TABLE` in `src/db.ts`. Pass it through in `src/entries.ts`. A table that already
-  exists doesn't get new columns by itself: on your laptop delete the `.data` folder, and if
-  you've already deployed, ask a host to reset your team's database (made-up data only, so
-  nothing is lost).
-- **Add a new page**: copy the `app.get("/", …)` block in `src/app.ts`, change `"/"` to
-  `"/about"`, and change what it sends.
-- **Save a new kind of thing** (e.g. teams, tags, notes): add a table in `src/schema.ts` and a
-  matching `CREATE TABLE` in `src/db.ts`, then copy `src/entries.ts` as a pattern.
-- **Use the data from JavaScript in the browser**: `/api/entries` gives the saved messages as JSON.
-- **Need Planning Center data?** Never use the church's real data. Use the Practice Planning
-  Center: see the Planning Center section in `AGENTS.md`.
-
-Your database is saved in `.data/` on your laptop. When deployed, your team gets its own real
-database automatically. **Use made-up data only:** your app's link is public.
-
-## Tests
-
-`./launchpad test` runs the checks in `tests/`. Every deploy runs them first, and if one fails,
-nothing goes online and your last version keeps running. Read the ✗ line: it says which check
-failed. If you changed something on purpose, update that check to match.
-
-## Stuck?
-
-- Every `./launchpad` error says what went wrong (✗) and what to try next (→).
-- `./launchpad status` shows your recent deploys. `./launchpad logs` shows what your live app
-  printed.
-- Wave a host over. Asking early is how this day is supposed to work. 🙂
-- Using an AI coding tool? It reads `AGENTS.md`. Optional: everything here works by hand too.
+Run `./launchpad test` and `npx tsc --noEmit`. The tests start their own temporary practice server. Push to main and run `./launchpad deploy`. The workflow builds one container including the practice API and provisions the team Postgres database. Use `./launchpad status` for the URL and `./launchpad logs` for the team page.

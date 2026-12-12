@@ -1,38 +1,72 @@
-import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createApp } from "../src/app.ts";
-import { openDb } from "../src/db.ts";
-import { theme } from "../src/theme.ts";
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../src/app.ts';
+import { openDb } from '../src/db.ts';
+import type { Directory } from '../src/pco.ts';
 
-let opened: Awaited<ReturnType<typeof openDb>>;
-beforeAll(async () => {
-  opened = await openDb(undefined, "memory://");
+const person=(id:string,name:string,child=false,leader=false)=>({
+  id,name,first:name.split(' ')[0],child,groups:[{id:'4',name:child?'RIZN - 7':'Table',leader}],
+  registrations:[],teams:[],latest:0,signal:'',youthCheck:0
 });
-afterAll(async () => {
-  await opened.close();
-});
-
-describe("starter app", () => {
-  it("serves the hello page at / (the Launchpad health check)", async () => {
-    const res = await request(createApp(opened.db)).get("/");
-    // Only checks that the page works, so you can change every word on it.
-    expect(res.status).toBe(200);
-    expect(res.type).toBe("text/html");
-  });
-
-  it("serves JSON at /api/hello", async () => {
-    const res = await request(createApp(opened.db)).get("/api/hello");
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ message: theme.greeting });
-  });
-
-  it("saves a guestbook entry from the form and shows it", async () => {
-    const app = createApp(opened.db);
-    const post = await request(app).post("/entries").type("form").send({ name: "Ana", message: "Merry Christmas" });
-    expect(post.status).toBe(303);
-    const page = await request(app).get("/");
-    expect(page.text).toContain("Merry Christmas");
-    const api = await request(app).get("/api/entries");
-    expect(api.body[0]).toMatchObject({ name: "Ana", message: "Merry Christmas" });
-  });
+const list=[person('1001','Mary Example',false,true),person('1002','Lucas Example'),person('1003','Student A',true),person('1004','Group Leader',false,true),{...person('1005','Active Member'),latest:Date.now()}];
+const directory:Directory={list,byId:new Map(list.map(p=>[p.id,p])),addresses:new Map([['1001','mary.example@example.com']])};
+let opened: Awaited<ReturnType<typeof openDb>>, app:ReturnType<typeof createApp>;
+beforeAll(async()=>{
+  opened=await openDb('', 'memory://');
+  app=createApp(opened.db,async()=>directory);
+},30000);
+afterAll(async()=>opened.close());
+async function signIn(id:string){
+ const agent=request.agent(app);
+ await agent.post('/api/signin').set('X-Pathway','practice').send({id}).expect(200);
+ return agent;
+}
+describe('The Pilgrim’s Path',()=>{
+ it('serves the map without an active session and requires sign-in to save',async()=>{
+   await request(app).get('/').expect(200,/Pilgrim/);
+   await request(app).get('/art/holy-land.jpg').expect(200);
+   await request(app).post('/api/action').set('X-Pathway','practice').send({}).expect(401);
+ });
+ it('supports a practice email or name and excludes students from sign-in',async()=>{
+   for(const q of ['mary.example@example.com','Mary','1001']){
+     const {body}=await request(app).get('/api/people').query({q});expect(body.map((p:any)=>p.id)).toEqual(['1001']);
+   }
+   await request(app).post('/api/signin').set('X-Pathway','practice').send({id:'1003'}).expect(400);
+   const member=await signIn('1002');
+   await member.get('/api/care').expect(403);
+ });
+ it('persists badges per profile, checks answers, and counts one lantern per group member',async()=>{
+   const member=await signIn('1002');
+   const post=(body:object)=>member.post('/api/action').set('X-Pathway','practice').send(body);
+   await post({kind:'badge',index:7,on:true}).expect(200);
+   await post({kind:'badge',index:120,on:true}).expect(400);
+   await post({kind:'verse',index:1,on:true,answer:2}).expect(400);
+   await post({kind:'verse',index:1,on:true,answer:0}).expect(200);
+   for(let i=0;i<2;i++)await post({kind:'lantern',on:true}).expect(200);
+   const other=await signIn('1001');
+   expect((await other.get('/api/me')).body).toMatchObject({earned:[],quest:{count:1,joined:false}});
+   expect((await (await signIn('1002')).get('/api/me')).body).toMatchObject({earned:[7],solved:[1],quest:{count:1,joined:true}});
+   await member.post('/api/logout').set('X-Pathway','practice').send({}).expect(200);
+   expect((await member.get('/api/me')).body).toBeNull();
+ });
+ it('shares only the requested step, prevents double claims and removes withdrawn requests',async()=>{
+   const member=await signIn('1002'),lead=await signIn('1001'),other=await signIn('1004');
+   const ask=(on:boolean)=>member.post('/api/action').set('X-Pathway','practice').send({kind:'help',index:1,on});
+   await ask(true).expect(200);
+   const {body}=await lead.get('/api/care').expect(200);
+   expect(body.requests).toHaveLength(1);
+   expect(body.requests[0]).not.toHaveProperty('earned');
+   expect(body.youth.map((r:any)=>r.id)).toEqual(['1003']);
+   expect(body.review.map((r:any)=>r.id)).not.toContain('1005');
+   expect((await other.get('/api/care')).body.youth).toHaveLength(0);
+   const task={ref:body.requests[0].ref,status:'Assigned'};
+   await lead.post('/api/care').set('X-Pathway','practice').send(task).expect(200);
+   await other.post('/api/care').set('X-Pathway','practice').send(task).expect(409);
+   expect((await member.get('/api/me')).body.responses['1']).toBe('Assigned');
+   const later=await lead.post('/api/care').set('X-Pathway','practice').send({...task,status:'Follow up'}).expect(200);
+   expect(later.body.requests[0].due).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+   await ask(false).expect(200);
+   expect((await lead.get('/api/care')).body.requests).toHaveLength(0);
+   await lead.post('/api/care').set('X-Pathway','practice').send(task).expect(400);
+ });
 });

@@ -13,13 +13,15 @@ import * as schema from "./schema.ts";
 
 export type Db = ReturnType<typeof drizzlePglite<typeof schema>>;
 
-const CREATE_TABLES = sql`
-  CREATE TABLE IF NOT EXISTS entries (
-    id serial PRIMARY KEY,
-    name text NOT NULL,
-    message text NOT NULL,
-    created_at timestamptz NOT NULL DEFAULT now()
-  )`;
+async function initialize(db:Db) {
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS journal (
+    person text NOT NULL, item text NOT NULL, value text NOT NULL, PRIMARY KEY(person,item)
+  )`);
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS care (
+    ref text PRIMARY KEY, person text NOT NULL, owner text, status text NOT NULL
+  )`);
+  await db.execute(sql`ALTER TABLE care ADD COLUMN IF NOT EXISTS due text`);
+}
 
 function postgresPool(url: string): pg.Pool {
   // The Launchpad's database requires TLS. Its certificate isn't in Node's default list, and the
@@ -42,12 +44,12 @@ export async function openDb(
   if (databaseUrl) {
     const pool = postgresPool(databaseUrl);
     const db = drizzlePg(pool, { schema }) as unknown as Db;
-    await db.execute(CREATE_TABLES);
+    await initialize(db);
     return { db, kind: "postgres", close: () => pool.end() };
   }
   if (!dataDir.includes("://")) mkdirSync(dataDir, { recursive: true });
   const client = new PGlite(dataDir);
   const db = drizzlePglite(client, { schema });
-  await db.execute(CREATE_TABLES);
+  await initialize(db);
   return { db, kind: "local", close: () => client.close() };
 }
