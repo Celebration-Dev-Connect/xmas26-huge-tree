@@ -74,12 +74,24 @@ function cartography(mobile){
  ${plates.map(([x,y],i)=>`<span aria-hidden="true" class="engraving" style="left:${x/w*100}%;top:${y/h*100}%;background-position:${i%2*100}% ${i>1?100:0}%"></span>`).join('')}
  ${points.map(([x,y],i)=>button('pick-'+i,`<span class="seal">${earned(i)?'✓':roman[i]}</span><span class="ribbon">${landmarks[i][0]}<em>${steps[i][0]}</em></span>`,'ancient-stop '+(s.focus===i?'current ':'')+(earned(i)?'sealed ':'')+(award===i?'imprint':''),`style="left:${x/w*100}%;top:${y/h*100}%" aria-label="${landmarks[i][0]}, ${nameOf(i)}${earned(i)?', completed':''}" ${pressed(s.focus===i)}`)).join('')}</div>`
 }
+function routeControls(i){
+ const last=landmarks.length-1;
+ const markers=landmarks.map((_,j)=>`<span class="${i===j?'here':''} ${earned(j)?'collected':''}">${earned(j)?'✓':''}</span>`).join('');
+ return `<div class="route-nav" role="group" aria-label="Browse landmarks">
+   ${button('route-prev',icon('next',16)+'Previous','route-step',i===0?'disabled':'aria-label="Previous stop, '+landmarks[i-1][0]+'"')}
+   <div class="route-position"><span class="tiny">Stop ${i+1} of ${landmarks.length}</span>
+     <div class="route-markers" aria-hidden="true">${markers}</div>
+   </div>
+   ${button('route-next','Next'+icon('next',16),'route-step',i===last?'disabled':'aria-label="Next stop, '+landmarks[i+1][0]+'"')}
+ </div>`;
+}
 function map(){
  const i=s.focus,[place,verse,story,act]=landmarks[i],done=earned(i),n=next();
  const label=done?'Seal collected':i===n?'Suggested next step':'Explore this step';
  const scripture='https://www.biblegateway.com/passage/?search='+encodeURIComponent(verse.replace('–','-'))+'&version=KJV';
  return `<div class="atlas" role="group" aria-label="Symbolic journey from the Jordan River to Jerusalem">${cartography(false)}${cartography(true)}</div>
- <div class="journey"><div class="tiny warm">Stop ${roman[i]} &nbsp; · &nbsp; ${label}</div>
+ ${routeControls(i)}
+ <div class="journey"><div class="tiny warm">${label}</div>
  <div class="topic">${place} <i>${nameOf(i)}</i></div>
  <div class="reading">${story} <a href="${scripture}" target="_blank" rel="noopener noreferrer">${verse}</a></div>
  <div class="desc">${done?'Your '+place+' seal is in your collection.':act}</div>
@@ -324,8 +336,36 @@ async function act(key,i){
  if(key==='pick'||key==='badge')shell.querySelector(key==='pick'?'.journey':'.panel,.detail')?.scrollIntoView({block:'nearest'});
  if(key==='page'||key==='signin'||key==='logout')window.scrollTo(0,0);
 }
+// Browsing never saves progress. Keep focus in the same map or control bar after rendering.
+function browse(stop,source){
+ if(stop<0||stop>=landmarks.length)return;
+ award=-1;
+ s.focus=s.album=stop;
+ render();
+ const route=source.classList.contains('route-step');
+ if(route){
+   const same=shell.querySelector(`[data-act="${source.dataset.act}"]`);
+   (same.disabled?shell.querySelector('.route-step:enabled'):same).focus({preventScroll:true});
+   root.querySelector('#route-announcement').textContent=landmarks[stop][0]+', '+nameOf(stop);
+ }else{
+   const current=[...shell.querySelectorAll('.atlas .current')].find(b=>b.offsetWidth);
+   current?.focus({preventScroll:true});
+   current?.scrollIntoView({block:'nearest'});
+ }
+}
+shell.addEventListener('keydown',e=>{
+ if(busy||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ const source=e.target.closest('.ancient-stop,.route-step');
+ if(!source)return;
+ const from=source.classList.contains('route-step')?s.focus:Number(source.dataset.act.split('-')[1]);
+ const target={ArrowLeft:from-1,ArrowRight:from+1,Home:0,End:landmarks.length-1}[e.key];
+ if(typeof target!=='number')return;
+ e.preventDefault();
+ browse(target,source);
+});
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled||busy)return;document.getElementById('notice').hidden=true;
+ if(b.classList.contains('route-step')){browse(s.focus+(b.dataset.act==='route-next'?1:-1),b);return}
  if(b.dataset.act==='theme'){pathwayTheme.toggle();return}
  const [key,v]=b.dataset.act.split('-');busy=true;
  try{
