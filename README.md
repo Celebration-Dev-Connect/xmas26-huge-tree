@@ -14,7 +14,10 @@ Someone curious about Alpha may want a person to meet them after church. Someone
 
 ## How the demo works
 
-- Use Previous and Next beneath the map to explore without earning a seal. With a landmark or navigation button focused, use the left and right arrows to move one stop, Home for Jordan River and End for Jerusalem. The ring shows your position and the checks show completed stops.
+- Open a missing path such as `/bethlehem` to play No Room at the Inn. Try the three doors to find the lost sheep, then follow the link back to the map.
+- Choose **Invite a friend to Alpha** at Caesarea Philippi or in Group quest. Review the text, open an unaddressed draft in your email app or copy it. The app never sends email, saves contacts or awards a lantern for opening a draft.
+
+- Start at the Jordan River and follow the trail down to Jerusalem. Use Previous and Next beneath the map to explore without earning a seal. With a landmark or navigation button focused, use the left and right arrows to move one stop, Home for Jordan River and End for Jerusalem. The ring shows your position and the checks show completed stops.
 - Use the moon or sun beside the sound button to switch between parchment and dark mode in either workspace. The app follows your device until you choose a theme, then remembers it in this browser across practice profiles.
 - The six locations are symbolic. The stories connect Joshua 3, Matthew 16, Joshua 6, John 11 and Acts 11 and 2 with Celebration's pathway. The Isaiah puzzle uses excerpts of Isaiah 58:7–9 (KJV).
 - [Practice Planning Center](PCO.md) supplies fictional adult profiles, groups, registrations, serving teams, plans and check-ins. The server reads a cached five-minute snapshot using the practice bearer token on loopback. The mock has no OAuth endpoints. Sign-in selects a practice identity for an eight-hour, in-memory session. Restarting the app requires signing in again.

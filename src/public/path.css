@@ -100,6 +100,10 @@
 #pilgrim .charted{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pilgrim .ancient-stop{display:flex;position:absolute;flex-direction:column;align-items:center;transform:translate(-50%,calc(var(--dia) / -2));white-space:nowrap;line-height:1.1;color:#341806;font-family:Georgia,serif;font-weight:bold;letter-spacing:-.03em;border-radius:6px;z-index:1}
 #pilgrim .engraving{position:absolute;pointer-events:none;background-image:var(--places);background-size:200% 200%;mix-blend-mode:multiply;aspect-ratio:1;transform:translate(-50%,-50%);width:19%;filter:grayscale(.6) contrast(1.05);opacity:.91}
+#pilgrim .engraving.holy-city{
+ background-image:var(--wide-art);background-size:310% auto;
+ mask-image:radial-gradient(ellipse 52% 34% at 48% 57%,black 58%,transparent);
+}
 #pilgrim .ancient-stop:before{content:"";width:16cqw;height:7cqw;bottom:100%;position:absolute}
 #pilgrim .ribbon{display:flex;flex-direction:column;align-items:center;position:relative;padding:2px 5px 3px;margin-top:3px;font-size:clamp(16px,2.9cqw,30px);text-shadow:0 0 3px #ffe9b0,1px 1px 1px #ffecbd}
 #pilgrim .ribbon:before{content:"";position:absolute;inset:0 -5%;background:radial-gradient(ellipse closest-side,#ffdea0 43%,#ffde9abf 78%,transparent);transform:scale(1.22,1.42);z-index:-1}
@@ -343,3 +347,11 @@ html[data-theme=dark]{
  #pilgrim .route-step{padding:0 4px;gap:1px;font-size:12px}
  #pilgrim .route-markers{gap:5px}
 }
+
+#pilgrim .invite{border:1px solid var(--rule);border-radius:10px;padding:0 14px;background:var(--paper);margin:14px 0 0}
+#pilgrim .panel .invite{margin:0 0 18px}
+#pilgrim .invite summary{padding:13px 0;cursor:pointer;font-weight:700;color:var(--ember)}
+#pilgrim .invite label{margin:0}
+#pilgrim .invite textarea{min-height:9em;font-weight:400}
+#pilgrim .invite a{font-weight:650;text-decoration:none}
+#pilgrim .invite a:hover{text-decoration:underline}

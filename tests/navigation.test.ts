@@ -21,13 +21,35 @@ afterEach(() => dom.window.close());
 
 describe('Journey navigation', () => {
   it('moves between landmarks without marking a course complete', async () => {
-    expect(active()).toBe('pick-1');
+    expect(active()).toBe('pick-0');
+    for (const map of ['wide','short']) {
+      const tops = Array.from(doc.querySelectorAll<HTMLElement>('.'+map+' .ancient-stop'), stop => parseFloat(stop.style.top));
+      expect(tops).toHaveLength(6);
+      expect(tops.every((y,i) => !i || y > tops[i-1])).toBe(true);
+    }
+    button('route-next').click();
+    await vi.waitFor(() => expect(active()).toBe('pick-1'));
     expect(button('route-next'), 'Next stop button').toBeTruthy();
     button('route-next').click();
     await vi.waitFor(() => expect(active()).toBe('pick-2'));
     expect(doc.querySelector('.journey .topic')?.textContent).toContain('Jericho');
     button('route-prev').click();
     await vi.waitFor(() => expect(active()).toBe('pick-1'));
+    expect(dom.window.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens an Alpha draft without an address, an automatic send or a badge write', () => {
+    button('route-next').click();
+    const link = doc.querySelector<HTMLAnchorElement>('.invite a')!;
+    const draft = new URL(link.href);
+    expect(draft.protocol).toBe('mailto:');
+    expect(draft.pathname).toBe('');
+    expect(draft.searchParams.get('subject')).toContain('Alpha');
+    expect(draft.searchParams.get('body')?.replaceAll('\r\n', '\n')).toBe(doc.querySelector('textarea')!.value);
+    const writeText = vi.fn();
+    Object.defineProperty(dom.window.navigator, 'clipboard', {value:{writeText}});
+    button('invitecopy').click();
+    expect(writeText).toHaveBeenCalledWith(doc.querySelector('textarea')!.value);
     expect(dom.window.fetch).toHaveBeenCalledTimes(1);
   });
 
