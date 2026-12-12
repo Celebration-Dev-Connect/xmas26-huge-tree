@@ -30,7 +30,7 @@ jobs:
       url: ${{ steps.summary.outputs.url }}
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Work out the team name
         id: team
@@ -50,7 +50,7 @@ jobs:
       - name: Sign in to AWS (short-lived, no keys)
         id: aws
         continue-on-error: true
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.LAUNCHPAD_ROLE_ARN }}
           aws-region: ${{ vars.LAUNCHPAD_REGION }}
@@ -113,13 +113,14 @@ jobs:
 
       - name: Set up Node
         if: steps.starter.outputs.starter == 'node'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
+          package-manager-cache: false
 
       - name: Set up Python
         if: steps.starter.outputs.starter == 'python'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
